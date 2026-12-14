@@ -1,0 +1,2866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PRANAY AUTO MOTIVITIES — India Car Index</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root{
+    --bg:#0D1526;
+    --surface:#152238;
+    --surface-2:#1C2E4A;
+    --paper:#EDE6D8;
+    --paper-2:#E3DBC9;
+    --amber:#F0A93A;
+    --teal:#4FA69F;
+    --red:#D6543F;
+    --text:#EEF2F8;
+    --text-dark:#0D1526;
+    --muted:#8A9AB5;
+    --border:#26375A;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    padding-bottom:80px;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+  .display{font-family:'Oswald', sans-serif; text-transform:uppercase; letter-spacing:0.02em;}
+
+  /* HEADER */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:var(--bg);
+    border-bottom:1px solid var(--border);
+    padding:18px 28px 0 28px;
+  }
+  .header-top{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    flex-wrap:wrap; gap:12px; margin-bottom:16px;
+  }
+  .brandmark{display:flex; align-items:center; gap:10px;}
+  .site-qr-box{
+    display:flex; align-items:center; gap:6px; margin-left:6px;
+    background:var(--surface); border:1px solid var(--border); border-radius:5px; padding:5px 8px;
+  }
+  .site-qr-box img{border-radius:3px; background:#fff; display:block;}
+  .site-qr-box span{font-size:9.5px; color:var(--muted); line-height:1.2; max-width:70px;}
+  .brandmark .plate{
+    background:var(--amber); color:var(--text-dark);
+    font-family:'Oswald', sans-serif; font-weight:700; font-size:13px;
+    padding:4px 8px; border-radius:3px; letter-spacing:0.08em;
+  }
+  .brandmark h1{
+    font-size:22px; font-weight:600; letter-spacing:0.04em;
+  }
+  .header-sub{color:var(--muted); font-size:12px; margin-top:2px;}
+  .stat-strip{display:flex; gap:22px; font-family:'JetBrains Mono', monospace;}
+  .stat-strip div{text-align:right;}
+  .stat-strip .num{font-size:20px; color:var(--amber); font-weight:700; line-height:1;}
+  .stat-strip .lbl{font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em;}
+
+  .controls{
+    display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    padding:14px 0;
+  }
+  .controls input[type=text]{
+    flex:1; min-width:180px;
+    background:var(--surface); border:1px solid var(--border); color:var(--text);
+    padding:9px 12px; border-radius:4px; font-family:'Inter', sans-serif; font-size:13px;
+    outline:none;
+  }
+  .controls input[type=text]:focus{border-color:var(--amber);}
+  .controls select{
+    background:var(--surface); border:1px solid var(--border); color:var(--text);
+    padding:9px 12px; border-radius:4px; font-size:13px; font-family:'Inter', sans-serif;
+    outline:none;
+  }
+
+  /* ALPHABET RAIL */
+  .rail{
+    display:flex; gap:4px; overflow-x:auto; padding-bottom:14px;
+    scrollbar-width:thin;
+  }
+  .rail button{
+    flex:0 0 auto;
+    width:26px; height:26px;
+    border-radius:3px;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--muted);
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px; font-weight:700;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .rail button.active{
+    background:var(--amber); color:var(--text-dark); border-color:var(--amber);
+  }
+  .rail button:disabled{opacity:0.3; cursor:default;}
+  .rail button:not(:disabled):hover{border-color:var(--amber); color:var(--amber);}
+
+  main{max-width:960px; margin:0 auto; padding:20px 28px;}
+
+  /* BRAND SECTION */
+  .brand-section{margin-bottom:34px; scroll-margin-top:170px;}
+  .brand-head{
+    display:flex; align-items:baseline; gap:12px;
+    border-bottom:2px solid var(--surface-2);
+    padding-bottom:8px; margin-bottom:10px;
+  }
+  .brand-head h2{font-size:26px; font-weight:600;}
+  .brand-head .count{
+    color:var(--muted); font-family:'JetBrains Mono', monospace; font-size:12px;
+  }
+
+  .model-row{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:6px;
+    margin-bottom:8px;
+    overflow:hidden;
+  }
+  .model-row-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:13px 16px; cursor:pointer; gap:14px; flex-wrap:wrap;
+  }
+  .model-row-head:hover{background:var(--surface-2);}
+  .model-name-block{display:flex; align-items:center; gap:12px;}
+  .model-name{font-size:16px; font-weight:600;}
+  .tier-lights{display:flex; gap:5px;}
+  .tier-dot{
+    width:9px; height:9px; border-radius:50%;
+    background:var(--border);
+  }
+  .tier-dot.on-low{background:var(--red);}
+  .tier-dot.on-mid{background:var(--teal);}
+  .tier-dot.on-top{background:var(--amber);}
+  .model-price-range{
+    font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--muted);
+  }
+  .model-price-range b{color:var(--amber); font-weight:700;}
+  .chevron{color:var(--muted); font-size:12px; transition:transform 0.15s;}
+  .model-row.open .chevron{transform:rotate(90deg);}
+
+  .model-body{
+    display:none;
+    padding:4px 16px 18px 16px;
+    border-top:1px solid var(--border);
+  }
+  .model-row.open .model-body{display:block;}
+
+  .variant-grid{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr));
+    gap:12px; margin-top:12px;
+  }
+  .variant-card{
+    background:var(--paper); color:var(--text-dark);
+    border-radius:6px; padding:14px; position:relative;
+  }
+  .variant-tier-tag{
+    display:inline-block; font-family:'Oswald',sans-serif; font-size:11px;
+    font-weight:600; letter-spacing:0.06em; text-transform:uppercase;
+    padding:3px 8px; border-radius:3px; color:#fff; margin-bottom:8px;
+  }
+  .tag-low{background:var(--red);}
+  .tag-mid{background:var(--teal);}
+  .tag-top{background:#B8791E;}
+  .variant-card h4{font-size:15px; margin-bottom:8px; font-weight:600;}
+  .spec-line{
+    display:flex; justify-content:space-between;
+    font-size:12.5px; padding:3px 0; border-bottom:1px dashed var(--paper-2);
+  }
+  .spec-line span:first-child{color:#5B564B;}
+  .spec-line span:last-child{font-family:'JetBrains Mono', monospace; font-weight:600;}
+  .price-block{margin-top:8px; padding-top:6px;}
+  .price-block .ex{font-size:11px; color:#5B564B;}
+  .price-block .onroad{font-family:'JetBrains Mono', monospace; font-size:17px; font-weight:700; color:#8A3F1E;}
+
+  .photo-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:10px;
+  }
+  .photo-slot{
+    aspect-ratio:4/3;
+    border:1.5px dashed #B7AF9C;
+    border-radius:4px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:2px; color:#8a8470; background:#E7E0D2;
+  }
+  .photo-slot svg{width:22px; height:22px; opacity:0.55;}
+  .photo-slot span{font-size:9.5px; text-transform:uppercase; letter-spacing:0.04em; font-family:'Inter',sans-serif;}
+  .photo-link{
+    flex:1; text-align:center; font-size:12px; font-weight:600; color:#8A3F1E;
+    text-decoration:none; border:1px solid #B7AF9C; border-radius:4px;
+    padding:7px; background:#E7E0D2;
+  }
+  .photo-link-row{display:flex; gap:6px; margin-top:10px;}
+  .photo-link:hover{background:#DFD5BE;}
+
+  /* LEGACY SECTION */
+  .legacy-toggle{
+    margin-top:14px; background:none; border:1px dashed var(--border);
+    color:var(--muted); font-size:12px; padding:8px 14px; border-radius:4px;
+    cursor:pointer; font-family:'Inter',sans-serif;
+  }
+  .legacy-toggle:hover{border-color:var(--amber); color:var(--amber);}
+  .legacy-panel{display:none; margin-top:10px;}
+  .legacy-panel.open{display:block;}
+  .legacy-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); gap:10px;}
+  .legacy-card{
+    background:var(--surface-2); border:1px solid var(--border); border-radius:6px; padding:12px;
+  }
+  .legacy-card h5{font-size:14px; margin-bottom:3px;}
+  .legacy-card .years{font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--amber); margin-bottom:5px;}
+  .legacy-card .note{font-size:12px; color:var(--muted); margin-bottom:8px;}
+  .legacy-card a{font-size:11px; color:var(--teal); text-decoration:none; font-weight:600;}
+  .legacy-card a:hover{text-decoration:underline;}
+  .legacy-empty{font-size:12px; color:var(--muted); font-style:italic; padding:6px 0;}
+
+  /* NEW CONTROLS */
+  .theme-toggle{
+    background:var(--surface); border:1px solid var(--border); color:var(--text);
+    padding:9px 14px; border-radius:4px; font-size:13px; cursor:pointer; white-space:nowrap;
+  }
+  .theme-toggle:hover{border-color:var(--amber);}
+  .budget-row{
+    display:flex; align-items:center; gap:14px; padding:0 0 14px 0; flex-wrap:wrap;
+  }
+  .budget-row label{font-size:12.5px; color:var(--muted);}
+  .budget-row b{color:var(--amber); font-family:'JetBrains Mono', monospace;}
+  .budget-row input[type=range]{flex:1; min-width:160px; accent-color:var(--amber);}
+
+  /* BODY TYPE TAG */
+  .body-type-tag{
+    display:inline-block; font-size:10px; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.05em; padding:2px 7px; border-radius:10px;
+    background:var(--surface-2); border:1px solid var(--border); color:var(--muted);
+  }
+  .variant-card .body-type-tag{background:#DCD4C0; border-color:#C9BFA5; color:#5B564B;}
+
+  /* COLOR SWATCHES */
+  .color-row{margin-top:10px;}
+  .color-label{font-size:10.5px; text-transform:uppercase; letter-spacing:0.04em; color:#8a8470;}
+  .swatches{display:flex; gap:7px; margin-top:4px;}
+  .swatch{
+    width:20px; height:20px; border-radius:50%; border:2px solid rgba(0,0,0,0.15);
+    display:inline-block; cursor:pointer; padding:0; transition:transform 0.1s;
+  }
+  .swatch:hover{transform:scale(1.15);}
+  .swatch.selected{
+    border-color:#8A3F1E; box-shadow:0 0 0 2px #EFE4C9, 0 0 0 4px #8A3F1E;
+  }
+  .color-selected-out{font-size:11.5px; color:#5B564B; margin-top:6px;}
+  .color-selected-out b{color:#8A3F1E;}
+
+  /* EMI CALCULATOR */
+  .emi-calc{
+    margin-top:10px; background:#E7E0D2; border:1px solid #C9BFA5; border-radius:5px; padding:10px;
+  }
+  .emi-label{font-size:11.5px; font-weight:600; margin-bottom:6px; color:#4A4636;}
+  .emi-inputs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px;}
+  .emi-inputs label{font-size:10.5px; color:#5B564B; display:flex; flex-direction:column; gap:2px;}
+  .emi-inputs input{
+    width:56px; padding:4px 5px; border:1px solid #C9BFA5; border-radius:3px;
+    font-family:'JetBrains Mono', monospace; font-size:12px; background:#fff;
+  }
+  .emi-output{font-size:11.5px; color:#4A4636;}
+  .emi-output b{color:#8A3F1E;}
+
+  /* SAFETY BLOCK */
+  .safety-block{
+    margin-top:10px; border-radius:5px; padding:10px; font-size:11.5px;
+  }
+  .safety-block.verified{ background:#E4F0EC; border:1px solid #A9CFC0; }
+  .safety-block.untested{ background:#EFE9DC; border:1px dashed #C9BFA5; color:#6B6552; }
+  .safety-head{font-weight:700; margin-bottom:5px; color:#1F4A3C;}
+  .safety-block.untested .safety-head{color:#6B6552;}
+  .stars{margin-bottom:4px;}
+  .star{color:#D8D2C0; font-size:15px;}
+  .star.filled{color:#2E8B57;}
+  .rating-num{font-family:'JetBrains Mono', monospace; font-size:11.5px; color:#1F4A3C; margin-left:4px;}
+  .safety-line{color:#2C5646; margin-bottom:2px;}
+  .safety-block.untested .safety-line{color:#6B6552;}
+  .safety-tested{font-size:10px; color:#4E7A69; font-style:italic;}
+  .verified-chip{
+    display:inline-block; background:#2E8B57; color:#fff; font-size:9px; font-weight:700;
+    text-transform:uppercase; letter-spacing:0.04em; padding:1px 6px; border-radius:8px; margin-left:4px;
+  }
+  .safety-block.low-rated{ background:#F5E1D8; border:1px solid #D89A7A; }
+  .safety-block.low-rated .safety-head{color:#8A3A1E;}
+  .safety-block.low-rated .star.filled{color:#C1442E;}
+  .safety-block.low-rated .rating-num{color:#8A3A1E;}
+  .safety-block.low-rated .safety-line{color:#7A4A32;}
+  .low-chip{
+    display:inline-block; background:#C1442E; color:#fff; font-size:9px; font-weight:700;
+    text-transform:uppercase; letter-spacing:0.04em; padding:1px 6px; border-radius:8px; margin-left:4px;
+  }
+  .safety-note{font-size:10.5px; color:#6B5540; font-style:italic; margin-top:5px; line-height:1.4;}
+
+  /* CITY TABLE + COMFORT LINE + MODEL QR */
+  .comfort-line span:last-child{font-size:11px; line-height:1.4;}
+  .city-toggle-btn{
+    display:block; width:100%; margin-top:6px; padding:6px; border-radius:4px;
+    border:1px dashed #B7AF9C; background:none; color:#5B564B; font-size:11.5px; cursor:pointer;
+  }
+  .city-toggle-btn:hover{border-color:#8A3F1E; color:#8A3F1E;}
+  .city-table{width:100%; margin-top:6px; border-collapse:collapse; font-size:11.5px;}
+  .city-table td{padding:4px 6px; border-bottom:1px dashed #C9BFA5; color:#4A4636;}
+  .city-table td:last-child{text-align:right; font-family:'JetBrains Mono', monospace; font-weight:700; color:#8A3F1E;}
+  .model-qr-icon{border-radius:2px; background:#fff; cursor:zoom-in; flex-shrink:0;}
+  .safety-link{
+    display:block; text-align:center; margin-top:6px;
+    font-size:12px; font-weight:600; color:#2E6B63;
+    text-decoration:none; border:1px solid #B7AF9C; border-radius:4px;
+    padding:7px; background:#E7E0D2;
+  }
+  .safety-link:hover{background:#DFD5BE;}
+
+  /* COMPARE BUTTON */
+  .compare-btn{
+    display:block; width:100%; margin-top:8px; padding:8px; border-radius:4px;
+    border:1px solid var(--amber); background:transparent; color:#8A3F1E;
+    font-size:12.5px; font-weight:700; cursor:pointer; font-family:'Inter',sans-serif;
+  }
+  .compare-btn:hover{background:rgba(240,169,58,0.15);}
+  .compare-btn.in-compare{background:var(--amber); color:#22252B;}
+
+  /* COMPARE BAR */
+  .compare-bar{
+    position:fixed; left:0; right:0; bottom:-100px; z-index:80;
+    background:var(--surface); border-top:2px solid var(--amber);
+    transition:bottom 0.2s ease; box-shadow:0 -6px 24px rgba(0,0,0,0.35);
+  }
+  .compare-bar.show{bottom:0;}
+  .compare-bar-inner{
+    max-width:960px; margin:0 auto; padding:14px 28px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;
+    font-size:13.5px; color:var(--text);
+  }
+  .compare-view-btn, .compare-clear-btn{
+    padding:8px 16px; border-radius:4px; font-size:12.5px; font-weight:600; cursor:pointer; border:none;
+  }
+  .compare-view-btn{background:var(--amber); color:#22252B;}
+  .compare-view-btn:disabled{opacity:0.4; cursor:not-allowed;}
+  .compare-clear-btn{background:var(--surface-2); color:var(--muted); border:1px solid var(--border);}
+
+  /* COMPARE MODAL */
+  .compare-modal{
+    display:none; position:fixed; inset:0; z-index:100;
+    background:rgba(8,10,16,0.75); padding:26px;
+    align-items:flex-start; justify-content:center; overflow-y:auto;
+  }
+  .compare-modal.open{display:flex;}
+  .compare-modal-inner{
+    background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    max-width:900px; width:100%; margin-top:30px; padding:20px;
+  }
+  .compare-modal-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
+  .compare-close{background:none; border:none; color:var(--muted); font-size:18px; cursor:pointer;}
+  .compare-table-wrap{overflow-x:auto;}
+  .compare-table{width:100%; border-collapse:collapse; font-size:13px;}
+  .compare-table th, .compare-table td{
+    padding:9px 12px; border-bottom:1px solid var(--border); text-align:left; white-space:nowrap;
+  }
+  .compare-table th{font-family:'Oswald',sans-serif; text-transform:uppercase; font-size:12px; color:var(--amber);}
+  .compare-table td:first-child{color:var(--muted); font-size:11.5px; text-transform:uppercase; letter-spacing:0.04em;}
+
+  /* COST SETTINGS BAR */
+  .cost-bar{padding-bottom:14px;}
+  .cost-toggle{
+    background:var(--surface); border:1px solid var(--border); color:var(--muted);
+    padding:8px 14px; border-radius:4px; font-size:12.5px; cursor:pointer;
+  }
+  .cost-toggle:hover{border-color:var(--amber); color:var(--amber);}
+  .cost-panel{
+    display:none; margin-top:10px; background:var(--surface); border:1px solid var(--border);
+    border-radius:6px; padding:14px; gap:12px; flex-wrap:wrap;
+  }
+  .cost-panel.open{display:flex;}
+  .cost-panel label{
+    font-size:11.5px; color:var(--muted); display:flex; flex-direction:column; gap:4px;
+  }
+  .cost-panel select, .cost-panel input{
+    background:var(--bg); border:1px solid var(--border); color:var(--text);
+    padding:6px 8px; border-radius:4px; font-size:12.5px; width:120px;
+  }
+  .cost-note{
+    flex-basis:100%; font-size:11px; color:var(--muted); line-height:1.5;
+    border-top:1px solid var(--border); padding-top:8px; margin-top:4px;
+  }
+
+  /* STATE PRICE NOTE + FUEL COST BLOCK */
+  .state-note{font-size:10.5px; color:#7a7460; margin-top:1px;}
+  .fuel-cost-block{
+    margin-top:8px; font-size:11.5px; color:#4A4636;
+    background:#E7E0D2; border:1px solid #C9BFA5; border-radius:5px; padding:8px 10px;
+  }
+  .fuel-cost-block b{color:#8A3F1E;}
+
+  /* PRINT BUTTON */
+  .print-btn{
+    display:block; width:100%; margin-top:8px; padding:8px; border-radius:4px;
+    border:1px solid #4A4636; background:transparent; color:#4A4636;
+    font-size:12.5px; font-weight:700; cursor:pointer; font-family:'Inter',sans-serif;
+  }
+  .print-btn:hover{background:rgba(74,70,54,0.08);}
+
+  /* QUIZ SECTION */
+  .quiz-section{
+    background:var(--surface); border-bottom:1px solid var(--border); padding:26px 28px;
+  }
+  .quiz-inner{max-width:960px; margin:0 auto;}
+  .quiz-head .kicker{
+    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.1em;
+    color:var(--amber); text-transform:uppercase;
+  }
+  .quiz-head h3{font-size:22px; margin:4px 0 14px 0;}
+  .quiz-row{display:flex; gap:14px; flex-wrap:wrap; align-items:flex-end;}
+  .quiz-row label{
+    font-size:11.5px; color:var(--muted); display:flex; flex-direction:column; gap:4px;
+  }
+  .quiz-row select{
+    background:var(--bg); border:1px solid var(--border); color:var(--text);
+    padding:8px 10px; border-radius:4px; font-size:13px; min-width:150px;
+  }
+  .quiz-go-btn{
+    background:var(--amber); color:#1B1F26; border:none; padding:10px 20px;
+    border-radius:4px; font-size:13px; font-weight:700; cursor:pointer;
+  }
+  .quiz-go-btn:hover{opacity:0.9;}
+  .quiz-results{
+    margin-top:18px; display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:12px;
+  }
+  .quiz-empty{color:var(--muted); font-size:13px; grid-column:1/-1;}
+  .quiz-card{
+    background:var(--paper); color:var(--text-dark); border-radius:6px; padding:12px;
+  }
+  .qc-tier{font-size:10.5px; text-transform:uppercase; letter-spacing:0.04em; color:#8a8470; margin-bottom:4px;}
+  .quiz-card h5{font-size:14.5px; margin-bottom:4px;}
+  .qc-line{font-size:11.5px; color:#5B564B; margin-bottom:2px;}
+  .qc-price{font-family:'JetBrains Mono', monospace; font-weight:700; color:#8A3F1E; margin-top:6px; font-size:13px;}
+  .qc-link{display:inline-block; margin-top:6px; font-size:11.5px; color:#2E6B63; text-decoration:none; font-weight:600;}
+  .qc-link:hover{text-decoration:underline;}
+
+  /* PRINT-ONLY SPEC SHEET */
+  #printSheet{display:none;}
+  @media print{
+    body *{visibility:hidden;}
+    #printSheet, #printSheet *{visibility:visible;}
+    #printSheet{
+      display:block; position:absolute; top:0; left:0; width:100%;
+      color:#111; font-family:'Inter', sans-serif; padding:20px;
+    }
+    .ps-header{border-bottom:2px solid #22252B; padding-bottom:10px; margin-bottom:16px;}
+    .ps-brandmark{font-family:'Oswald',sans-serif; font-weight:700; font-size:20px; letter-spacing:0.04em;}
+    .ps-sub{font-size:11px; color:#555;}
+    #printSheet h1{font-size:26px; margin:10px 0 4px 0;}
+    .ps-tags{font-size:12.5px; color:#555; margin-bottom:14px;}
+    .ps-table{width:100%; border-collapse:collapse; margin-bottom:16px;}
+    .ps-table td{padding:8px 10px; border-bottom:1px solid #ddd; font-size:13px;}
+    .ps-table td:first-child{font-weight:700; width:220px; color:#333;}
+    .ps-colors{font-size:12.5px; margin-bottom:16px;}
+    .ps-footer{font-size:10.5px; color:#666; border-top:1px solid #ddd; padding-top:10px; line-height:1.5;}
+  }
+
+  /* NEW RIBBON */
+  .new-ribbon{
+    background:var(--red); color:#fff; font-size:9.5px; font-weight:800; letter-spacing:0.05em;
+    padding:2px 7px; border-radius:3px; text-transform:uppercase;
+  }
+
+  /* DEALER LINK */
+  .dealer-link{
+    display:inline-block; margin-top:6px; font-size:12px; font-weight:600;
+    color:var(--teal); text-decoration:none;
+  }
+  .dealer-link:hover{text-decoration:underline;}
+
+  /* QR CODE */
+  .qr-row{
+    display:flex; align-items:center; gap:8px; margin-top:8px;
+    background:#E7E0D2; border:1px solid #C9BFA5; border-radius:5px; padding:8px;
+  }
+  .qr-code{border-radius:3px; background:#fff;}
+  .qr-label{font-size:11px; color:#5B564B;}
+
+  /* FAVORITES BUTTON */
+  .fav-btn{
+    display:block; width:100%; margin-top:8px; padding:8px; border-radius:4px;
+    border:1px solid #C1442E; background:transparent; color:#C1442E;
+    font-size:12.5px; font-weight:700; cursor:pointer; font-family:'Inter',sans-serif;
+  }
+  .fav-btn:hover{background:rgba(193,68,46,0.08);}
+  .fav-btn.is-fav{background:#C1442E; color:#fff;}
+
+  /* USER RATINGS */
+  .user-rating-block{
+    background:var(--surface-2); border:1px solid var(--border); border-radius:6px;
+    padding:12px 14px; margin-bottom:12px; font-size:12.5px;
+  }
+  .urb-head{font-weight:700; margin-bottom:6px;}
+  .urb-comment{color:var(--muted); margin-bottom:3px; font-size:12px;}
+  .urb-comment span{color:var(--text);}
+  .urb-form{display:flex; gap:8px; align-items:center; margin-top:8px; flex-wrap:wrap;}
+  .urb-stars{font-size:18px; cursor:pointer; letter-spacing:2px; color:var(--amber);}
+  .urb-star{cursor:pointer;}
+  .urb-input{
+    flex:1; min-width:140px; background:var(--bg); border:1px solid var(--border); color:var(--text);
+    padding:6px 8px; border-radius:4px; font-size:12px;
+  }
+  .urb-submit{
+    background:var(--amber); color:#1B1F26; border:none; padding:7px 14px;
+    border-radius:4px; font-size:12px; font-weight:700; cursor:pointer;
+  }
+
+  /* CALCULATORS */
+  .calc-section{background:var(--bg); padding:24px 28px; border-bottom:1px solid var(--border);}
+  .calc-grid{max-width:1100px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit, minmax(320px,1fr)); gap:16px;}
+  .calc-card{background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:18px;}
+  .calc-card h4{font-size:17px; margin-bottom:6px;}
+  .calc-note{font-size:11.5px; color:var(--muted); line-height:1.5; margin-bottom:12px;}
+  .calc-row{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;}
+  .calc-row label{font-size:11px; color:var(--muted); display:flex; flex-direction:column; gap:4px;}
+  .calc-row input, .calc-row select{
+    background:var(--bg); border:1px solid var(--border); color:var(--text);
+    padding:7px 9px; border-radius:4px; font-size:12.5px; width:130px;
+  }
+  .calc-output{font-size:13px; color:var(--text); background:var(--surface-2); border-radius:5px; padding:10px 12px;}
+  .calc-output b{color:var(--amber);}
+
+  /* NEWS / UPDATES STRIP */
+  .news-strip{background:var(--bg); border-bottom:1px solid var(--border); padding:10px 28px;}
+  .news-inner{max-width:1100px; margin:0 auto; display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap;}
+  .news-label{font-size:12px; color:var(--amber); font-weight:700; white-space:nowrap; padding-top:2px;}
+  .news-list{display:flex; flex-direction:column; gap:4px; flex:1;}
+  .news-item{font-size:12px; color:var(--muted); line-height:1.5;}
+  .news-date{font-family:'JetBrains Mono', monospace; color:var(--text); font-weight:600; margin-right:4px;}
+
+  /* RECENTLY VIEWED STRIP */
+  .recent-strip{background:var(--surface); border-bottom:1px solid var(--border); padding:10px 28px;}
+  .recent-inner{max-width:1100px; margin:0 auto; display:flex; align-items:center; gap:12px; flex-wrap:wrap;}
+  .recent-label{font-size:12px; color:var(--muted); white-space:nowrap;}
+  .recent-chips{display:flex; gap:8px; flex-wrap:wrap;}
+  .recent-chip{
+    background:var(--surface-2); border:1px solid var(--border); color:var(--text);
+    padding:5px 10px; border-radius:14px; font-size:11.5px; cursor:pointer; white-space:nowrap;
+  }
+  .recent-chip:hover{border-color:var(--amber); color:var(--amber);}
+  .recent-ticker-viewport{flex:1; overflow:hidden; -webkit-mask-image:linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);}
+  .recent-ticker-track{
+    display:flex; gap:8px; width:max-content; animation:ticker-scroll 22s linear infinite;
+  }
+  .recent-ticker-viewport:hover .recent-ticker-track{animation-play-state:paused;}
+  @keyframes ticker-scroll{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+  /* MOBILE STICKY NAV */
+  .mobile-nav{
+    display:none; position:fixed; bottom:0; left:0; right:0; z-index:70;
+    background:var(--surface); border-top:1px solid var(--border);
+    justify-content:space-around; padding:6px 0;
+  }
+  .mobile-nav button{
+    background:none; border:none; color:var(--muted); font-size:18px;
+    display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer;
+  }
+  .mobile-nav button span{font-size:9.5px;}
+  @media (max-width:820px){
+    .mobile-nav{display:flex;}
+    body{padding-bottom:64px;}
+  }
+
+  /* LANGUAGE PICKER */
+  .lang-picker{display:flex; gap:4px;}
+  .lang-btn{
+    background:var(--surface); border:1px solid var(--border); color:var(--muted);
+    padding:7px 10px; border-radius:4px; font-size:12px; cursor:pointer;
+  }
+  .lang-btn.active{background:var(--amber); color:#1B1F26; border-color:var(--amber);}
+
+  /* ACCESSIBILITY MODE */
+  html.a11y-mode body{font-size:17px;}
+  html.a11y-mode .model-name{font-size:18px;}
+  html.a11y-mode .variant-card h4{font-size:17px;}
+  html.a11y-mode .spec-line{font-size:14px;}
+  html.a11y-mode .onroad{font-size:20px;}
+  html.a11y-mode{ --muted:#B8C2D6; --border:#4A5C7E; }
+  html.a11y-mode[data-theme="light"]{ --muted:#334155; --border:#94A3B8; }
+  html.a11y-mode .compare-btn, html.a11y-mode .print-btn, html.a11y-mode .fav-btn{font-size:14px; padding:11px;}
+
+  /* LIGHT THEME */
+  html[data-theme="light"]{
+    --bg:#F4F6FA;
+    --surface:#FFFFFF;
+    --surface-2:#EAEFF7;
+    --text:#121826;
+    --text-dark:#121826;
+    --muted:#5B6B85;
+    --border:#D7DEEA;
+  }
+  html[data-theme="light"] .hero{
+    background: radial-gradient(ellipse 90% 100% at 70% 30%, #DCE6F5 0%, #EEF2F9 55%, #FFFFFF 100%);
+  }
+  html[data-theme="light"] .hero-copy h2{color:#4A5A75;}
+  html[data-theme="light"] .hero-brand{
+    background: linear-gradient(180deg, #12233F 0%, #B8791E 120%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+
+  /* BACKGROUND COLOUR SCHEME PICKER */
+  .scheme-picker{display:flex; gap:6px; align-items:center;}
+  .scheme-dot{
+    width:22px; height:22px; border-radius:50%; border:2px solid rgba(255,255,255,0.25);
+    cursor:pointer; padding:0; transition:transform 0.1s;
+  }
+  .scheme-dot:hover{transform:scale(1.15);}
+  .scheme-dot.active{border-color:var(--amber); box-shadow:0 0 0 2px rgba(240,169,58,0.35);}
+
+  html[data-scheme="graphite"]{ --bg:#22252B; --surface:#2C3038; --surface-2:#34383F; --border:#3E434B; --muted:#9BA1A8; }
+  html[data-scheme="emerald"]{ --bg:#0D1F1A; --surface:#14332B; --surface-2:#1B4238; --border:#275045; --muted:#8FADA3; }
+  html[data-scheme="crimson"]{ --bg:#1F0F14; --surface:#2B151C; --surface-2:#3A1C25; --border:#4A2530; --muted:#B08A90; }
+
+  html[data-scheme="graphite"][data-theme="dark"] .hero,
+  html[data-scheme="graphite"] .hero{ background: radial-gradient(ellipse 95% 110% at 72% 25%, #3A3225 0%, #1A1C21 45%, #121316 100%); }
+  html[data-scheme="emerald"] .hero{ background: radial-gradient(ellipse 95% 110% at 72% 25%, #1E4A3A 0%, #0D2620 45%, #081815 100%); }
+  html[data-scheme="crimson"] .hero{ background: radial-gradient(ellipse 95% 110% at 72% 25%, #4A1E2E 0%, #250F17 45%, #180A0F 100%); }
+
+  .empty-note{color:var(--muted); font-size:13px; padding:30px 0; text-align:center;}
+  footer{
+    max-width:960px; margin:20px auto 0; padding:20px 28px;
+    color:var(--muted); font-size:11.5px; border-top:1px solid var(--border);
+    line-height:1.6;
+  }
+  footer b{color:var(--text);}
+  .hero{
+    position:relative; overflow:hidden;
+    background: radial-gradient(ellipse 95% 110% at 72% 25%, #2E4E86 0%, #16264A 45%, #0A1122 100%);
+    border-bottom:1px solid var(--border);
+    padding:0;
+    min-height:420px;
+    display:flex; align-items:center;
+  }
+  .hero-svg{width:100%; height:100%; display:block;}
+  .hero-inner{
+    position:relative; max-width:1180px; margin:0 auto; width:100%;
+    padding:52px 28px 40px 28px;
+  }
+  .hero-copy{position:relative; z-index:3; max-width:560px;}
+  .hero-copy .kicker{
+    font-family:'JetBrains Mono', monospace; font-size:11.5px; letter-spacing:0.16em;
+    color:var(--amber); text-transform:uppercase; margin-bottom:12px;
+  }
+  .hero-copy h2{
+    font-size:20px; line-height:1.2; margin-bottom:14px; color:var(--muted);
+    font-family:'Inter', sans-serif; font-weight:500; text-transform:none; letter-spacing:0;
+  }
+  .hero-brand{
+    font-family:'Oswald', sans-serif; font-weight:700; text-transform:uppercase;
+    font-size:38px; line-height:1.08; letter-spacing:0.005em; margin-bottom:16px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFE7B3 45%, #F0A93A 130%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow: 0 4px 34px rgba(240,169,58,0.45), 0 1px 0 rgba(255,255,255,0.15);
+    max-width:480px;
+  }
+  .hero-copy p{font-size:13.5px; color:var(--muted); line-height:1.6; max-width:440px;}
+  .hero-glow-strip{
+    position:absolute; left:0; bottom:0; width:100%; height:3px;
+    background:linear-gradient(90deg, transparent, var(--amber) 40%, var(--amber) 60%, transparent);
+    z-index:2; opacity:0.8;
+  }
+  .hero-car{
+    position:absolute; right:-20px; bottom:-20px; width:56%; max-width:640px;
+    height:320px; opacity:1; z-index:1; pointer-events:none;
+  }
+  .hero-car canvas{ display:block; width:100%; height:100%; }
+  @media (max-width:820px){ .hero-car{width:90%; right:-10%; height:220px; opacity:0.55;} .hero-copy{max-width:100%;} .hero-brand{font-size:26px; max-width:100%;} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <div class="brandmark">
+        <div class="plate">PAM</div>
+        <h1 class="display">Pranay Auto Motivities</h1>
+        <div class="site-qr-box" id="siteQrBox">
+          <img id="siteQrImg" src="" alt="Pranay Auto Motivities — main site QR code" width="64" height="64">
+          <span>Scan to share this site</span>
+        </div>
+      </div>
+      <div class="header-sub" data-i18n="tagline">Every car brand on Indian roads — models, variants, mileage &amp; on-road price, A to Z.</div>
+    </div>
+    <div class="stat-strip">
+      <div><div class="num" id="statBrands">0</div><div class="lbl">Brands</div></div>
+      <div><div class="num" id="statModels">0</div><div class="lbl">Models</div></div>
+      <div><div class="num" id="statVariants">0</div><div class="lbl">Variants</div></div>
+    </div>
+  </div>
+  <div class="controls">
+    <input type="text" id="searchBox" data-i18n-placeholder="search" placeholder="Search brand or model… e.g. Creta, Nexon, Swift" />
+    <select id="fuelFilter">
+      <option value="" data-i18n="allFuel">All fuel types</option>
+      <option value="Petrol">Petrol</option>
+      <option value="Diesel">Diesel</option>
+      <option value="CNG">CNG</option>
+      <option value="LPG">LPG</option>
+      <option value="Electric">Electric</option>
+      <option value="Hybrid">Hybrid</option>
+    </select>
+    <select id="bodyFilter">
+      <option value="" data-i18n="allBody">All body types</option>
+      <option value="Hatchback">Hatchback</option>
+      <option value="Sedan">Sedan</option>
+      <option value="SUV">SUV</option>
+      <option value="MUV">MUV / MPV</option>
+      <option value="Coupe">Coupe</option>
+      <option value="Convertible">Convertible</option>
+      <option value="Pickup">Pickup</option>
+    </select>
+    <button id="themeToggle" class="theme-toggle" title="Toggle light/dark">🌙 Dark</button>
+    <div class="scheme-picker" id="schemePicker" title="Background colour theme">
+      <button class="scheme-dot" data-scheme="blue" style="background:#1E3358" title="Blue"></button>
+      <button class="scheme-dot" data-scheme="graphite" style="background:#2C3038" title="Graphite"></button>
+      <button class="scheme-dot" data-scheme="emerald" style="background:#14332B" title="Emerald"></button>
+      <button class="scheme-dot" data-scheme="crimson" style="background:#2B151C" title="Crimson"></button>
+    </div>
+    <div class="lang-picker" id="langPicker">
+      <button class="lang-btn active" data-lang="en">EN</button>
+      <button class="lang-btn" data-lang="hi">हिं</button>
+      <button class="lang-btn" data-lang="te">తె</button>
+    </div>
+    <button id="a11yToggle" class="theme-toggle" title="Larger text & high contrast">🔠 Large text</button>
+  </div>
+  <div class="budget-row">
+    <label for="budgetSlider"><span data-i18n="budgetLabel">Budget: on-road price under</span> <b id="budgetValue">₹12.00 Cr</b></label>
+    <input type="range" id="budgetSlider" min="4" max="1200" step="1" value="1200">
+  </div>
+  <div class="cost-bar">
+    <button id="costToggle" class="cost-toggle" data-i18n="costToggle">⚙️ Running-cost &amp; state price settings</button>
+    <div class="cost-panel" id="costPanel">
+      <label>Your state
+        <select id="stateSelect"></select>
+      </label>
+      <label>Monthly km driven
+        <input type="number" id="monthlyKm" value="1000" min="0" step="50">
+      </label>
+      <label>Petrol ₹/L <input type="number" id="priceP" value="105" step="0.5"></label>
+      <label>Diesel ₹/L <input type="number" id="priceD" value="92" step="0.5"></label>
+      <label>CNG ₹/kg <input type="number" id="priceC" value="85" step="0.5"></label>
+      <label>LPG ₹/L <input type="number" id="priceL" value="65" step="0.5"></label>
+      <label>Electricity ₹/unit <input type="number" id="priceE" value="8" step="0.5"></label>
+      <div class="cost-note">On-road price recalculates for your selected state (approximate — actual RTO tax varies by exact price slab and changes periodically; verify with your local RTO). Fuel/electricity prices are editable estimates.</div>
+    </div>
+  </div>
+  <div class="rail" id="alphaRail"></div>
+</header>
+
+
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="kicker">Est. Showroom Index · Pan-India</div>
+      <div class="hero-brand">PRANAY AUTO MOTIVITIES</div>
+      <h2>The full spec sheet for every car sold in India</h2>
+      <p>30 brands, 142 current models, 291 variants — plus a legacy archive of discontinued classics. Every model links out to real photos.</p>
+    </div>
+    <div id="hero3d" class="hero-car"></div>
+  </div>
+  <div class="hero-glow-strip"></div>
+</section>
+
+<section class="quiz-section" id="quizSection">
+  <div class="quiz-inner">
+    <div class="quiz-head">
+      <span class="kicker" data-i18n="quizKicker">Not sure where to start?</span>
+      <h3 class="display" data-i18n="quizTitle">Find your match</h3>
+    </div>
+    <div class="quiz-row">
+      <label>Budget
+        <select id="quizBudget">
+          <option value="8">Under ₹8 lakh</option>
+          <option value="15">Under ₹15 lakh</option>
+          <option value="25">Under ₹25 lakh</option>
+          <option value="50">Under ₹50 lakh</option>
+          <option value="1200" selected>Any budget</option>
+        </select>
+      </label>
+      <label>Family size
+        <select id="quizFamily">
+          <option value="2">1–2 people</option>
+          <option value="5" selected>3–5 people</option>
+          <option value="7">6–7+ people</option>
+        </select>
+      </label>
+      <label>Fuel preference
+        <select id="quizFuel">
+          <option value="">Any</option>
+          <option value="Petrol">Petrol</option>
+          <option value="Diesel">Diesel</option>
+          <option value="CNG">CNG</option>
+          <option value="Electric">Electric</option>
+          <option value="Hybrid">Hybrid</option>
+        </select>
+      </label>
+      <button id="quizGoBtn" class="quiz-go-btn" data-i18n="quizGo">Find my match</button>
+    </div>
+    <div class="quiz-results" id="quizResults"></div>
+  </div>
+</section>
+
+<section class="calc-section">
+  <div class="calc-grid">
+    <div class="calc-card">
+      <h4 class="display" data-i18n="resaleTitle">🔄 Trade-in / resale estimator</h4>
+      <p class="calc-note">Rough indicative resale value for a car you already own — depreciation varies a lot by condition, odometer reading, and local demand, so treat this as a starting point, not a quote.</p>
+      <div class="calc-row">
+        <label>Original ex-showroom price (₹ lakh)<input type="number" id="resalePrice" value="10" min="0" step="0.5"></label>
+        <label>Age (years)<input type="number" id="resaleAge" value="4" min="0" max="25" step="1"></label>
+        <label>Segment
+          <select id="resaleSegment">
+            <option>Hatchback</option><option>Sedan</option><option selected>SUV</option>
+            <option>MUV</option><option>Coupe</option><option>Convertible</option><option>Pickup</option>
+          </select>
+        </label>
+      </div>
+      <div class="calc-output" id="resaleOutput">Estimated resale value: —</div>
+    </div>
+
+    <div class="calc-card">
+      <h4 class="display" data-i18n="loanTitle">🏦 Loan eligibility estimator</h4>
+      <p class="calc-note">Rule-of-thumb estimate only (EMI ≈ up to 50% of monthly income minus existing obligations) — actual eligibility depends on your lender, credit score, and documentation.</p>
+      <div class="calc-row">
+        <label>Monthly income (₹)<input type="number" id="loanIncome" value="60000" min="0" step="1000"></label>
+        <label>Existing monthly EMIs (₹)<input type="number" id="loanExisting" value="0" min="0" step="500"></label>
+        <label>Tenure (yrs)<input type="number" id="loanYears" value="5" min="1" max="8"></label>
+        <label>Rate % p.a.<input type="number" id="loanRate" value="9" min="4" max="18" step="0.1"></label>
+      </div>
+      <div class="calc-output" id="loanOutput">Estimated max loan: —</div>
+    </div>
+
+    <div class="calc-card">
+      <h4 class="display">📊 True cost of ownership (5 years)</h4>
+      <p class="calc-note">Combines fuel/charging, insurance, depreciation, and service into one number — the real cost of owning a car, not just its sticker price. All figures indicative.</p>
+      <div class="calc-row">
+        <label>On-road price (₹ lakh)<input type="number" id="tcoPrice" value="12" min="0" step="0.5"></label>
+        <label>Segment
+          <select id="tcoSegment">
+            <option>Hatchback</option><option>Sedan</option><option selected>SUV</option>
+            <option>MUV</option><option>Coupe</option><option>Convertible</option><option>Pickup</option>
+          </select>
+        </label>
+        <label>Fuel type
+          <select id="tcoFuel">
+            <option>Petrol</option><option>Diesel</option><option>CNG</option><option>Electric</option>
+          </select>
+        </label>
+        <label>Monthly km<input type="number" id="tcoKm" value="1000" min="0" step="50"></label>
+      </div>
+      <div class="calc-output" id="tcoOutput">Estimated 5-year cost of ownership: —</div>
+    </div>
+  </div>
+</section>
+
+<div class="news-strip" id="newsSection"></div>
+<div class="recent-strip" id="recentStrip" style="display:none;"></div>
+
+<main id="mainContent"></main>
+
+<div class="mobile-nav">
+  <button onclick="document.getElementById('searchBox').scrollIntoView({behavior:'smooth'}); document.getElementById('searchBox').focus();">🔍<span data-i18n="navSearch">Search</span></button>
+  <button onclick="openCompareModal()">⚖<span data-i18n="navCompare">Compare</span></button>
+  <button onclick="document.querySelector('.budget-row').scrollIntoView({behavior:'smooth'});">💰<span data-i18n="navBudget">Budget</span></button>
+  <button onclick="openFavoritesModal()">♥<span data-i18n="navFav">Favorites</span></button>
+</div>
+
+<footer>
+  <b>About this data:</b> Mileage, engine and price figures shown here are illustrative approximations for prototyping this catalog — actual ARAI/real-world mileage, ex-showroom price and on-road price vary by city, state RTO tax, and change with every update. Verify exact figures with the manufacturer or your local dealer before relying on them. Photo slots are placeholders; use the "View real photos" links to see live search results for that exact model instead — real manufacturer photos aren't embedded directly since they're copyrighted. Legacy/discontinued model lists are highlights, not an exhaustive historical archive.
+</footer>
+
+<script>
+// ---------- DATA ----------
+// tiers: low / mid / top. mileage in km/l (or km/kg for CNG, km range for EV)
+// legacy: discontinued/historic models — highlights only, not exhaustive archive
+const DATA = [
+{ brand:"Audi", legacy:[
+    {name:"A3", years:"2014–2020", note:"Compact sedan, 1.4L TFSI / 2.0L TDI"},
+    {name:"A5", years:"2012–2020", note:"Executive coupe/sedan"},
+    {name:"A8 (D4)", years:"2010–2021", note:"Flagship luxury sedan, previous generation"},
+    {name:"TT", years:"2016–2019", note:"2-door sports coupe, 2.0L TFSI"},
+    {name:"R8", years:"2010–2021", note:"V10 mid-engine supercar"},
+    {name:"RS5", years:"2018–2021", note:"High-performance coupe"},
+  ], models:[
+  { name:"A4", variants:[
+    {tier:"low", fuel:"Petrol", engine:"2.0L TFSI Premium", mileage:"12.8 km/l", ex:45.0, onroad:51.5},
+    {tier:"top", fuel:"Petrol", engine:"2.0L TFSI Technology", mileage:"12.6 km/l", ex:52.0, onroad:59.5},
+  ]},
+  { name:"A6", variants:[
+    {tier:"low", fuel:"Petrol", engine:"2.0L 45 TFSI Premium Plus", mileage:"12.2 km/l", ex:64.0, onroad:73.0},
+    {tier:"top", fuel:"Petrol", engine:"2.0L 45 TFSI Technology", mileage:"12.0 km/l", ex:71.0, onroad:81.0},
+  ]},
+  { name:"Q3", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L 35 TFSI Premium", mileage:"12.5 km/l", ex:47.0, onroad:53.7},
+    {tier:"top", fuel:"Petrol", engine:"2.0L 35 TFSI Technology", mileage:"12.3 km/l", ex:53.5, onroad:61.2},
+  ]},
+  { name:"Q5", variants:[
+    {tier:"low", fuel:"Petrol", engine:"2.0L 45 TFSI quattro Premium Plus", mileage:"11.5 km/l", ex:65.0, onroad:74.3},
+    {tier:"top", fuel:"Petrol", engine:"2.0L 45 TFSI quattro Technology", mileage:"11.3 km/l", ex:73.0, onroad:83.5},
+  ]},
+  { name:"Q7", variants:[
+    {tier:"low", fuel:"Petrol", engine:"3.0L 55 TFSI quattro Premium Plus", mileage:"9.8 km/l", ex:88.0, onroad:100.6},
+    {tier:"top", fuel:"Petrol", engine:"3.0L 55 TFSI quattro Technology", mileage:"9.6 km/l", ex:98.0, onroad:112.1},
+  ]},
+]},
+{ brand:"Bentley", legacy:[
+    {name:"Mulsanne", years:"2010–2020", note:"Flagship ultra-luxury sedan, 6.75L V8"},
+    {name:"Arnage", years:"1998–2009", note:"Predecessor flagship sedan"},
+  ], models:[
+  { name:"Continental GT", variants:[
+    {tier:"top", fuel:"Petrol", engine:"4.0L Twin-Turbo V8", mileage:"7.5 km/l", ex:415.0, onroad:475.0},
+  ]},
+  { name:"Flying Spur", variants:[
+    {tier:"top", fuel:"Petrol", engine:"4.0L Twin-Turbo V8", mileage:"7.8 km/l", ex:420.0, onroad:481.0},
+  ]},
+  { name:"Bentayga", variants:[
+    {tier:"top", fuel:"Petrol", engine:"4.0L Twin-Turbo V8", mileage:"7.2 km/l", ex:385.0, onroad:441.0},
+  ]},
+]},
+{ brand:"BMW", legacy:[
+    {name:"1 Series", years:"2013–2021", note:"Entry hatchback, 1.5L/2.0L"},
+    {name:"6 Series GT", years:"2018–2021", note:"Fastback luxury sedan"},
+    {name:"7 Series (G11, previous gen)", years:"2016–2022", note:"Flagship sedan, prior generation"},
+    {name:"M6 Gran Coupe", years:"2014–2018", note:"V8 Twin-Turbo performance grand tourer"},
+  ], models:[
+  { name:"2 Series Gran Coupe", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L 220i Sportline", mileage:"16.1 km/l", ex:42.5, onroad:48.6},
+    {tier:"top", fuel:"Petrol", engine:"1.5L 220i M Sport", mileage:"15.9 km/l", ex:47.0, onroad:53.8},
+  ]},
+  { name:"3 Series", variants:[
+    {tier:"low", fuel:"Petrol", engine:"2.0L 320Li Sportline", mileage:"16.7 km/l", ex:52.9, onroad:60.6},
+    {tier:"top", fuel:"Petrol", engine:"2.0L 330Li M Sport", mileage:"15.0 km/l", ex:66.9, onroad:76.6},
+  ]},
+  { name:"5 Series", variants:[
+    {tier:"low", fuel:"Diesel", engine:"2.0L 520d Sportline", mileage:"20.0 km/l", ex:72.9, onroad:83.5},
+    {tier:"top", fuel:"Petrol", engine:"2.0L 530Li M Sport", mileage:"14.3 km/l", ex:89.0, onroad:101.9},
+  ]},
+  { name:"X1", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L sDrive18i", mileage:"16.4 km/l", ex:46.5, onroad:53.2},
+    {tier:"top", fuel:"Petrol", engine:"2.0L M Sport X sDrive20i", mileage:"15.8 km/l", ex:51.5, onroad:59.0},
+  ]},
+  { name:"X3", variants:[
+    {tier:"low", fuel:"Petrol", engine:"2.0L xDrive20i", mileage:"14.6 km/l", ex:65.9, onroad:75.5},
+    {tier:"top", fuel:"Petrol", engine:"2.0L M Sport X xDrive30i", mileage:"13.4 km/l", ex:75.9, onroad:87.0},
+  ]},
+  { name:"X5", variants:[
+    {tier:"low", fuel:"Petrol", engine:"3.0L xDrive40i xLine", mileage:"12.6 km/l", ex:93.9, onroad:107.6},
+    {tier:"top", fuel:"Petrol", engine:"3.0L xDrive40i M Sport", mileage:"12.4 km/l", ex:104.9, onroad:120.2},
+  ]},
+  { name:"M4", variants:[
+    {tier:"low", fuel:"Petrol", engine:"3.0L Twin-Turbo I6 M4 Coupe", mileage:"8.9 km/l", ex:137.5, onroad:157.7},
+    {tier:"top", fuel:"Petrol", engine:"3.0L Twin-Turbo I6 M4 Competition xDrive", mileage:"8.5 km/l", ex:151.5, onroad:173.9},
+  ]},
+  { name:"M2", variants:[
+    {tier:"top", fuel:"Petrol", engine:"3.0L Twin-Turbo I6 M2", mileage:"9.5 km/l", ex:99.9, onroad:114.7},
+  ]},
+  { name:"M3", variants:[
+    {tier:"low", fuel:"Petrol", engine:"3.0L Twin-Turbo I6 M3 Sedan", mileage:"8.7 km/l", ex:141.9, onroad:162.9},
+    {tier:"top", fuel:"Petrol", engine:"3.0L Twin-Turbo I6 M3 Competition xDrive", mileage:"8.4 km/l", ex:155.9, onroad:178.9},
+  ]},
+  { name:"M5", variants:[
+    {tier:"top", fuel:"Hybrid", engine:"4.4L Twin-Turbo V8 PHEV M5 Competition", mileage:"9.2 km/l", ex:192.9, onroad:221.4},
+  ]},
+  { name:"M8", variants:[
+    {tier:"top", fuel:"Petrol", engine:"4.4L Twin-Turbo V8 M8 Competition Gran Coupe", mileage:"7.8 km/l", ex:196.9, onroad:226.0},
+  ]},
+]},
+{ brand:"BYD", legacy:[], models:[
+  { name:"Atto 3", variants:[
+    {tier:"low", fuel:"Electric", engine:"Single motor, 60.5 kWh", mileage:"420 km range", ex:33.99, onroad:39.0},
+    {tier:"top", fuel:"Electric", engine:"Single motor, 60.5 kWh", mileage:"521 km range", ex:34.99, onroad:40.2},
+  ]},
+  { name:"Seal", variants:[
+    {tier:"low", fuel:"Electric", engine:"Single motor RWD, 61.4 kWh", mileage:"510 km range", ex:41.0, onroad:47.1},
+    {tier:"top", fuel:"Electric", engine:"Dual motor AWD, 82.5 kWh", mileage:"480 km range", ex:53.0, onroad:60.9},
+  ]},
+  { name:"Seal U", variants:[
+    {tier:"low", fuel:"Electric", engine:"Single motor, 71.8 kWh", mileage:"470 km range", ex:26.9, onroad:30.9},
+    {tier:"top", fuel:"Electric", engine:"Single motor, 87 kWh", mileage:"500 km range", ex:29.9, onroad:34.4},
+  ]},
+]},
+{ brand:"Citroën", legacy:[
+    {name:"C5 Aircross", years:"2021–2024", note:"Mid-size SUV, 2.0L diesel"},
+  ], models:[
+  { name:"C3", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L NA Live", mileage:"19.3 km/l", ex:6.2, onroad:7.2},
+    {tier:"top", fuel:"Petrol", engine:"1.2L Turbo Shine", mileage:"19.4 km/l", ex:9.2, onroad:10.7},
+  ]},
+  { name:"C3 Aircross", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L NA You", mileage:"19.3 km/l", ex:8.0, onroad:9.3},
+    {tier:"top", fuel:"Petrol", engine:"1.2L Turbo Max", mileage:"19.1 km/l", ex:12.9, onroad:15.0},
+  ]},
+  { name:"Basalt", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L NA Plus", mileage:"19.3 km/l", ex:8.0, onroad:9.3},
+    {tier:"top", fuel:"Petrol", engine:"1.2L Turbo DCT Max", mileage:"18.8 km/l", ex:13.0, onroad:15.1},
+  ]},
+]},
+{ brand:"Ferrari", legacy:[
+    {name:"458 Italia", years:"2011–2015", note:"V8 mid-engine sports car"},
+    {name:"California", years:"2009–2017", note:"V8 convertible grand tourer"},
+    {name:"GTC4Lusso", years:"2017–2020", note:"V12 shooting-brake grand tourer"},
+  ], models:[
+  { name:"Roma", variants:[
+    {tier:"top", fuel:"Petrol", engine:"3.9L Twin-Turbo V8", mileage:"6.5 km/l", ex:420.0, onroad:481.0},
+  ]},
+  { name:"Purosangue", variants:[
+    {tier:"top", fuel:"Petrol", engine:"6.5L NA V12", mileage:"5.8 km/l", ex:660.0, onroad:756.0},
+  ]},
+  { name:"296 GTB", variants:[
+    {tier:"top", fuel:"Hybrid", engine:"3.0L Twin-Turbo V6 PHEV", mileage:"6.9 km/l", ex:620.0, onroad:711.0},
+  ]},
+]},
+{ brand:"Force Motors", legacy:[
+    {name:"Force One", years:"2011–2019", note:"7-seat SUV, 2.2L diesel"},
+    {name:"Trax Cruiser (older gen)", years:"1990s–2010s", note:"Rugged utility van, various diesel engines"},
+  ], models:[
+  { name:"Gurkha", variants:[
+    {tier:"low", fuel:"Diesel", engine:"2.6L 4WD", mileage:"15.0 km/l", ex:18.3, onroad:21.2},
+    {tier:"top", fuel:"Diesel", engine:"2.6L 4WD Xplorer", mileage:"14.5 km/l", ex:21.6, onroad:25.0},
+  ]},
+]},
+{ brand:"Honda", legacy:[
+    {name:"Civic", years:"2006–2020", note:"Sedan, multiple generations sold in India"},
+    {name:"Accord", years:"2001–2021", note:"Executive sedan / hybrid"},
+    {name:"CR-V", years:"2003–2020", note:"Mid-size SUV"},
+    {name:"Jazz", years:"2009–2020", note:"Premium hatchback"},
+    {name:"WR-V", years:"2017–2022", note:"Compact crossover"},
+  ], models:[
+  { name:"Amaze", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L i-VTEC", mileage:"18.6 km/l", ex:5.05, onroad:5.9},
+    {tier:"mid", fuel:"Petrol", engine:"1.2L i-VTEC CVT", mileage:"18.0 km/l", ex:7.4, onroad:8.55},
+    {tier:"top", fuel:"Petrol", engine:"1.2L i-VTEC CVT", mileage:"18.0 km/l", ex:9.5, onroad:10.9},
+  ]},
+  { name:"City", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L i-VTEC", mileage:"17.8 km/l", ex:11.9, onroad:13.6},
+    {tier:"mid", fuel:"Petrol", engine:"1.5L i-VTEC CVT", mileage:"18.4 km/l", ex:14.2, onroad:16.2},
+    {tier:"top", fuel:"Hybrid", engine:"1.5L e:HEV", mileage:"26.5 km/l", ex:19.9, onroad:22.7},
+  ]},
+  { name:"Elevate", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L i-VTEC", mileage:"15.9 km/l", ex:11.0, onroad:12.9},
+    {tier:"mid", fuel:"Petrol", engine:"1.5L i-VTEC CVT", mileage:"16.9 km/l", ex:13.8, onroad:16.0},
+    {tier:"top", fuel:"Petrol", engine:"1.5L i-VTEC CVT", mileage:"16.9 km/l", ex:16.4, onroad:19.0},
+  ]},
+]},
+{ brand:"Hyundai", legacy:[
+    {name:"i10", years:"2007–2016", note:"Original i10 hatchback, later succeeded by Grand i10"},
+    {name:"Santro", years:"1998–2020", note:"Iconic tall-boy hatchback"},
+    {name:"Getz", years:"2004–2010", note:"Premium hatchback"},
+    {name:"Accent", years:"1999–2012", note:"Compact sedan"},
+    {name:"Elantra", years:"2000–2020", note:"Executive sedan"},
+    {name:"Santa Fe", years:"2010–2021", note:"Full-size SUV"},
+  ], models:[
+  { name:"Grand i10 Nios", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L Kappa", mileage:"20.3 km/l", ex:6.0, onroad:7.0},
+    {tier:"mid", fuel:"CNG", engine:"1.2L Kappa Bi-Fuel", mileage:"27.4 km/kg", ex:7.6, onroad:8.8},
+    {tier:"top", fuel:"Petrol", engine:"1.2L Kappa AMT", mileage:"19.9 km/l", ex:8.9, onroad:10.3},
+  ]},
+  { name:"i20", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L Kappa Era", mileage:"20.3 km/l", ex:7.0, onroad:8.1},
+    {tier:"mid", fuel:"CNG", engine:"1.2L Kappa Sportz Bi-Fuel", mileage:"25.5 km/kg", ex:8.6, onroad:10.0},
+    {tier:"top", fuel:"Petrol", engine:"1.0L Turbo GDI DCT Asta(O)", mileage:"18.2 km/l", ex:12.3, onroad:14.2},
+  ]},
+  { name:"Aura", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L Kappa E", mileage:"20.0 km/l", ex:6.3, onroad:7.3},
+    {tier:"top", fuel:"CNG", engine:"1.2L Kappa SX(O) Bi-Fuel", mileage:"27.2 km/kg", ex:9.5, onroad:11.0},
+  ]},
+  { name:"Venue", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L Kappa", mileage:"17.5 km/l", ex:7.94, onroad:9.2},
+    {tier:"mid", fuel:"Diesel", engine:"1.5L CRDi", mileage:"21.0 km/l", ex:10.9, onroad:12.6},
+    {tier:"top", fuel:"Petrol", engine:"1.0L Turbo GDI DCT", mileage:"18.8 km/l", ex:13.7, onroad:15.8},
+  ]},
+  { name:"Creta", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L MPi", mileage:"17.4 km/l", ex:11.0, onroad:12.8},
+    {tier:"mid", fuel:"Diesel", engine:"1.5L CRDi", mileage:"20.4 km/l", ex:15.6, onroad:18.0},
+    {tier:"top", fuel:"Petrol", engine:"1.5L Turbo GDI DCT", mileage:"16.8 km/l", ex:19.9, onroad:23.0},
+  ]},
+  { name:"Alcazar", variants:[
+    {tier:"low", fuel:"Petrol", engine:"2.0L MPi Prestige", mileage:"14.2 km/l", ex:15.8, onroad:18.3},
+    {tier:"top", fuel:"Diesel", engine:"1.5L CRDi AT Signature(O)", mileage:"18.0 km/l", ex:21.9, onroad:25.3},
+  ]},
+  { name:"Verna", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L MPi EX", mileage:"18.6 km/l", ex:11.0, onroad:12.8},
+    {tier:"top", fuel:"Petrol", engine:"1.5L Turbo GDI DCT SX(O)", mileage:"18.4 km/l", ex:17.4, onroad:20.1},
+  ]},
+  { name:"Tucson", variants:[
+    {tier:"low", fuel:"Diesel", engine:"2.0L CRDi Signature", mileage:"15.5 km/l", ex:29.0, onroad:33.5},
+    {tier:"top", fuel:"Diesel", engine:"2.0L CRDi AWD Signature", mileage:"15.0 km/l", ex:33.5, onroad:38.7},
+  ]},
+  { name:"Creta Electric", variants:[
+    {tier:"low", fuel:"Electric", engine:"Single motor, 42 kWh", mileage:"390 km range", ex:17.99, onroad:20.8},
+    {tier:"top", fuel:"Electric", engine:"Single motor, 51.4 kWh", mileage:"473 km range", ex:21.5, onroad:24.9},
+  ]},
+]},
+{ brand:"Isuzu", legacy:[], models:[
+  { name:"D-Max V-Cross", variants:[
+    {tier:"low", fuel:"Diesel", engine:"1.9L 4x2", mileage:"17.0 km/l", ex:19.0, onroad:21.9},
+    {tier:"top", fuel:"Diesel", engine:"1.9L 4x4 AT", mileage:"15.8 km/l", ex:24.5, onroad:28.3},
+  ]},
+  { name:"MU-X", variants:[
+    {tier:"low", fuel:"Diesel", engine:"1.9L 4x2 AT", mileage:"15.0 km/l", ex:33.0, onroad:38.1},
+    {tier:"top", fuel:"Diesel", engine:"3.0L 4x4 AT", mileage:"13.5 km/l", ex:38.5, onroad:44.5},
+  ]},
+]},
+{ brand:"Jaguar", legacy:[
+    {name:"XE", years:"2016–2022", note:"Compact executive sedan"},
+    {name:"XF", years:"2009–2022", note:"Executive sedan"},
+    {name:"XJ", years:"2010–2019", note:"Flagship luxury sedan"},
+    {name:"F-Type", years:"2013–2023", note:"2-door sports car/convertible"},
+  ], models:[
+  { name:"F-Pace", variants:[
+    {tier:"low", fuel:"Diesel", engine:"2.0L Ingenium R-Dynamic S", mileage:"14.4 km/l", ex:71.0, onroad:81.5},
+    {tier:"top", fuel:"Diesel", engine:"2.0L Ingenium R-Dynamic HSE", mileage:"14.0 km/l", ex:78.5, onroad:90.2},
+  ]},
+]},
+{ brand:"Jeep", legacy:[], models:[
+  { name:"Compass", variants:[
+    {tier:"low", fuel:"Diesel", engine:"2.0L MultiJet Sport", mileage:"16.2 km/l", ex:20.9, onroad:24.1},
+    {tier:"top", fuel:"Diesel", engine:"2.0L MultiJet AT 4x4 Model S", mileage:"14.9 km/l", ex:30.5, onroad:35.2},
+  ]},
+  { name:"Meridian", variants:[
+    {tier:"low", fuel:"Diesel", engine:"2.0L MultiJet Longitude", mileage:"14.1 km/l", ex:32.0, onroad:37.0},
+    {tier:"top", fuel:"Diesel", engine:"2.0L MultiJet AT 4x4 Overland", mileage:"13.6 km/l", ex:39.9, onroad:46.1},
+  ]},
+]},
+{ brand:"Kia", legacy:[], models:[
+  { name:"Sonet", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L Kappa", mileage:"18.4 km/l", ex:7.9, onroad:9.2},
+    {tier:"mid", fuel:"Diesel", engine:"1.5L CRDi", mileage:"24.1 km/l", ex:11.2, onroad:12.9},
+    {tier:"top", fuel:"Petrol", engine:"1.0L T-GDI DCT", mileage:"18.2 km/l", ex:14.3, onroad:16.5},
+  ]},
+  { name:"Seltos", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L MPi", mileage:"17.0 km/l", ex:11.2, onroad:13.0},
+    {tier:"mid", fuel:"Diesel", engine:"1.5L CRDi AT", mileage:"19.8 km/l", ex:15.9, onroad:18.4},
+    {tier:"top", fuel:"Petrol", engine:"1.4L T-GDI DCT", mileage:"16.5 km/l", ex:20.4, onroad:23.6},
+  ]},
+  { name:"Carens", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L MPi", mileage:"16.5 km/l", ex:10.5, onroad:12.2},
+    {tier:"mid", fuel:"Diesel", engine:"1.5L CRDi", mileage:"21.0 km/l", ex:14.1, onroad:16.3},
+    {tier:"top", fuel:"Petrol", engine:"1.5L Turbo DCT", mileage:"15.7 km/l", ex:18.0, onroad:20.8},
+  ]},
+  { name:"Syros", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L MPi HTE", mileage:"19.5 km/l", ex:8.99, onroad:10.4},
+    {tier:"top", fuel:"Petrol", engine:"1.0L Turbo DCT X-Line", mileage:"18.0 km/l", ex:15.5, onroad:17.9},
+  ]},
+  { name:"EV6", variants:[
+    {tier:"low", fuel:"Electric", engine:"Single motor RWD, 77.4 kWh", mileage:"528 km range", ex:60.95, onroad:70.1},
+    {tier:"top", fuel:"Electric", engine:"Dual motor AWD GT Line, 77.4 kWh", mileage:"463 km range", ex:65.0, onroad:74.8},
+  ]},
+]},
+{ brand:"Lamborghini", legacy:[
+    {name:"Aventador", years:"2011–2022", note:"V12 flagship supercar"},
+    {name:"Gallardo", years:"2003–2013", note:"V10 entry-level supercar"},
+  ], models:[
+  { name:"Urus", variants:[
+    {tier:"top", fuel:"Petrol", engine:"4.0L Twin-Turbo V8", mileage:"7.5 km/l", ex:420.0, onroad:481.0},
+  ]},
+  { name:"Huracán", variants:[
+    {tier:"top", fuel:"Petrol", engine:"5.2L NA V10", mileage:"6.0 km/l", ex:390.0, onroad:447.0},
+  ]},
+  { name:"Revuelto", variants:[
+    {tier:"top", fuel:"Hybrid", engine:"6.5L NA V12 PHEV", mileage:"5.5 km/l", ex:850.0, onroad:975.0},
+  ]},
+]},
+{ brand:"Land Rover", legacy:[
+    {name:"Freelander 2", years:"2007–2015", note:"Compact SUV"},
+  ], models:[
+  { name:"Defender", variants:[
+    {tier:"low", fuel:"Diesel", engine:"2.0L Ingenium 110 S", mileage:"13.2 km/l", ex:93.0, onroad:106.7},
+    {tier:"top", fuel:"Diesel", engine:"3.0L Ingenium 110 X", mileage:"11.5 km/l", ex:135.0, onroad:154.9},
+  ]},
+  { name:"Discovery Sport", variants:[
+    {tier:"low", fuel:"Diesel", engine:"2.0L Ingenium S", mileage:"14.5 km/l", ex:70.0, onroad:80.4},
+    {tier:"top", fuel:"Diesel", engine:"2.0L Ingenium HSE R-Dynamic", mileage:"14.1 km/l", ex:80.0, onroad:91.9},
+  ]},
+  { name:"Discovery", variants:[
+    {tier:"top", fuel:"Diesel", engine:"3.0L Ingenium HSE", mileage:"12.0 km/l", ex:104.0, onroad:119.4},
+  ]},
+  { name:"Range Rover Velar", variants:[
+    {tier:"low", fuel:"Diesel", engine:"2.0L Ingenium S", mileage:"14.0 km/l", ex:90.0, onroad:103.3},
+    {tier:"top", fuel:"Diesel", engine:"3.0L Ingenium HSE", mileage:"12.5 km/l", ex:110.0, onroad:126.3},
+  ]},
+  { name:"Range Rover Sport", variants:[
+    {tier:"low", fuel:"Diesel", engine:"3.0L Ingenium SE", mileage:"11.5 km/l", ex:120.0, onroad:137.7},
+    {tier:"top", fuel:"Petrol", engine:"4.4L Twin-Turbo V8 Autobiography", mileage:"8.0 km/l", ex:180.0, onroad:206.6},
+  ]},
+  { name:"Range Rover", variants:[
+    {tier:"low", fuel:"Diesel", engine:"3.0L Ingenium SE", mileage:"10.5 km/l", ex:225.0, onroad:258.3},
+    {tier:"top", fuel:"Petrol", engine:"4.4L Twin-Turbo V8 Autobiography", mileage:"7.5 km/l", ex:380.0, onroad:436.4},
+  ]},
+]},
+{ brand:"Lexus", legacy:[], models:[
+  { name:"ES", variants:[
+    {tier:"top", fuel:"Hybrid", engine:"2.5L Strong Hybrid", mileage:"20.4 km/l", ex:63.9, onroad:73.3},
+  ]},
+  { name:"NX", variants:[
+    {tier:"top", fuel:"Hybrid", engine:"2.5L Strong Hybrid AWD", mileage:"19.0 km/l", ex:69.0, onroad:79.2},
+  ]},
+  { name:"RX", variants:[
+    {tier:"top", fuel:"Hybrid", engine:"2.5L Strong Hybrid AWD", mileage:"18.4 km/l", ex:98.0, onroad:112.5},
+  ]},
+  { name:"LX", variants:[
+    {tier:"top", fuel:"Petrol", engine:"3.4L Twin-Turbo V6", mileage:"7.6 km/l", ex:282.0, onroad:324.0},
+  ]},
+]},
+{ brand:"Mahindra", legacy:[
+    {name:"Xylo", years:"2009–2019", note:"MPV, diesel"},
+    {name:"Verito", years:"2011–2020", note:"Sedan, based on Renault Logan"},
+    {name:"KUV100", years:"2016–2022", note:"Compact crossover"},
+    {name:"TUV300", years:"2015–2020", note:"Compact SUV"},
+    {name:"e2o", years:"2013–2019", note:"India's early electric hatchback"},
+  ], models:[
+  { name:"Bolero", variants:[
+    {tier:"low", fuel:"Diesel", engine:"1.5L mHawk75", mileage:"16.6 km/l", ex:9.5, onroad:11.1},
+    {tier:"mid", fuel:"Diesel", engine:"1.5L mHawk75", mileage:"16.6 km/l", ex:10.6, onroad:12.4},
+    {tier:"top", fuel:"Diesel", engine:"1.5L mHawk75", mileage:"16.6 km/l", ex:11.9, onroad:13.9},
+  ]},
+  { name:"Bolero Neo", variants:[
+    {tier:"low", fuel:"Diesel", engine:"1.5L mHawk75 N4", mileage:"17.3 km/l", ex:9.6, onroad:11.2},
+    {tier:"top", fuel:"Diesel", engine:"1.5L mHawk75 N10(O)", mileage:"17.3 km/l", ex:12.7, onroad:14.8},
+  ]},
+  { name:"Scorpio Classic", variants:[
+    {tier:"low", fuel:"Diesel", engine:"2.2L mHawk LX", mileage:"16.0 km/l", ex:13.6, onroad:15.8},
+    {tier:"top", fuel:"Diesel", engine:"2.2L mHawk AT S11", mileage:"15.4 km/l", ex:17.9, onroad:20.8},
+  ]},
+  { name:"Scorpio-N", variants:[
+    {tier:"low", fuel:"Petrol", engine:"2.0L mStallion", mileage:"13.8 km/l", ex:13.5, onroad:15.7},
+    {tier:"mid", fuel:"Diesel", engine:"2.2L mHawk", mileage:"16.0 km/l", ex:16.8, onroad:19.5},
+    {tier:"top", fuel:"Diesel", engine:"2.2L mHawk AT 4WD", mileage:"14.5 km/l", ex:23.9, onroad:27.6},
+  ]},
+  { name:"Thar", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L mStallion RWD AX(O)", mileage:"15.2 km/l", ex:12.6, onroad:14.7},
+    {tier:"top", fuel:"Diesel", engine:"2.2L mHawk 4WD AT LX", mileage:"15.4 km/l", ex:18.5, onroad:21.5},
+  ]},
+  { name:"Thar Roxx", variants:[
+    {tier:"low", fuel:"Petrol", engine:"2.0L mStallion AX3", mileage:"14.9 km/l", ex:12.99, onroad:15.1},
+    {tier:"top", fuel:"Diesel", engine:"2.2L mHawk 4WD AT AX7L", mileage:"16.1 km/l", ex:21.4, onroad:24.9},
+  ]},
+  { name:"XUV 3XO", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L Turbo MX1", mileage:"18.9 km/l", ex:7.99, onroad:9.3},
+    {tier:"top", fuel:"Petrol", engine:"1.2L Turbo DCT AX7L", mileage:"19.0 km/l", ex:15.5, onroad:18.0},
+  ]},
+  { name:"XUV700", variants:[
+    {tier:"low", fuel:"Petrol", engine:"2.0L Turbo", mileage:"13.0 km/l", ex:14.0, onroad:16.3},
+    {tier:"mid", fuel:"Diesel", engine:"2.2L mHawk AT", mileage:"16.5 km/l", ex:19.5, onroad:22.6},
+    {tier:"top", fuel:"Diesel", engine:"2.2L mHawk AT AWD", mileage:"14.4 km/l", ex:25.2, onroad:29.1},
+  ]},
+  { name:"XEV 9e", variants:[
+    {tier:"low", fuel:"Electric", engine:"Pack One, 59 kWh", mileage:"542 km range", ex:21.9, onroad:25.2},
+    {tier:"top", fuel:"Electric", engine:"Pack Three AWD, 79 kWh", mileage:"570 km range", ex:30.5, onroad:35.1},
+  ]},
+  { name:"BE 6", variants:[
+    {tier:"low", fuel:"Electric", engine:"Pack One, 59 kWh", mileage:"557 km range", ex:18.9, onroad:21.8},
+    {tier:"top", fuel:"Electric", engine:"Pack Three AWD, 79 kWh", mileage:"682 km range", ex:26.9, onroad:31.0},
+  ]},
+]},
+{ brand:"Maruti Suzuki", legacy:[
+    {name:"Maruti 800", years:"1983–2014", note:"India's first mass-market hatchback"},
+    {name:"Omni", years:"1984–2019", note:"Van/minivan, decades-long production"},
+    {name:"Zen", years:"1993–2006", note:"Hatchback, early Maruti icon"},
+    {name:"Esteem", years:"1994–2008", note:"Compact sedan"},
+    {name:"Gypsy", years:"1985–2019", note:"Off-road 4x4, defence & civilian use"},
+    {name:"SX4", years:"2007–2017", note:"Sedan/hatchback"},
+  ], models:[
+  { name:"Alto K10", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.0L K10B", mileage:"24.9 km/l", ex:4.0, onroad:4.7},
+    {tier:"mid", fuel:"CNG", engine:"1.0L K10B Bi-Fuel", mileage:"33.7 km/kg", ex:5.2, onroad:6.1},
+    {tier:"top", fuel:"Petrol", engine:"1.0L K10B AMT", mileage:"24.4 km/l", ex:5.6, onroad:6.5},
+  ]},
+  { name:"S-Presso", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.0L K10B STD", mileage:"24.7 km/l", ex:4.3, onroad:5.0},
+    {tier:"top", fuel:"Petrol", engine:"1.0L K10B AMT VXI+", mileage:"24.5 km/l", ex:5.9, onroad:6.9},
+  ]},
+  { name:"Celerio", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.0L K10C LXI", mileage:"25.2 km/l", ex:5.4, onroad:6.3},
+    {tier:"top", fuel:"CNG", engine:"1.0L K10C AMT Bi-Fuel ZXI+", mileage:"34.3 km/kg", ex:7.6, onroad:8.9},
+  ]},
+  { name:"WagonR", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.0L K10C LXI", mileage:"24.4 km/l", ex:5.7, onroad:6.6},
+    {tier:"top", fuel:"Petrol", engine:"1.2L K12N AMT ZXI+", mileage:"20.5 km/l", ex:7.6, onroad:8.8},
+  ]},
+  { name:"Swift", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L Z-Series", mileage:"22.4 km/l", ex:6.5, onroad:7.6},
+    {tier:"mid", fuel:"CNG", engine:"1.2L Z-Series Bi-Fuel", mileage:"32.0 km/kg", ex:8.0, onroad:9.3},
+    {tier:"top", fuel:"Petrol", engine:"1.2L Z-Series AMT", mileage:"22.9 km/l", ex:9.6, onroad:11.1},
+  ]},
+  { name:"Dzire", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L Z-Series LXI", mileage:"22.6 km/l", ex:6.8, onroad:7.9},
+    {tier:"top", fuel:"Petrol", engine:"1.2L Z-Series AGS ZXI+", mileage:"22.4 km/l", ex:9.9, onroad:11.5},
+  ]},
+  { name:"Baleno", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L K12N Sigma", mileage:"22.9 km/l", ex:6.6, onroad:7.7},
+    {tier:"top", fuel:"Petrol", engine:"1.2L K12N AMT Alpha", mileage:"22.3 km/l", ex:10.5, onroad:12.2},
+  ]},
+  { name:"Ignis", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L K12N Sigma", mileage:"20.9 km/l", ex:5.8, onroad:6.7},
+    {tier:"top", fuel:"Petrol", engine:"1.2L K12N AMT Zeta", mileage:"20.9 km/l", ex:8.2, onroad:9.5},
+  ]},
+  { name:"Fronx", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L K12N Sigma", mileage:"21.5 km/l", ex:7.6, onroad:8.8},
+    {tier:"top", fuel:"Petrol", engine:"1.0L Turbo AT Alpha", mileage:"20.0 km/l", ex:13.4, onroad:15.5},
+  ]},
+  { name:"Brezza", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L K15C LXI", mileage:"19.8 km/l", ex:8.3, onroad:9.6},
+    {tier:"top", fuel:"Petrol", engine:"1.5L K15C AT ZXI+", mileage:"19.9 km/l", ex:14.2, onroad:16.5},
+  ]},
+  { name:"Ertiga", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L K15C LXI", mileage:"20.5 km/l", ex:8.7, onroad:10.1},
+    {tier:"top", fuel:"CNG", engine:"1.5L K15C AT Bi-Fuel ZXI+", mileage:"26.1 km/kg", ex:13.9, onroad:16.1},
+  ]},
+  { name:"XL6", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L K15C Zeta", mileage:"20.9 km/l", ex:11.84, onroad:13.7},
+    {tier:"mid", fuel:"CNG", engine:"1.5L K15C Zeta CNG", mileage:"26.1 km/kg", ex:12.79, onroad:14.8},
+    {tier:"top", fuel:"Petrol", engine:"1.5L K15C AT Alpha+", mileage:"20.9 km/l", ex:15.0, onroad:17.4},
+  ]},
+  { name:"Grand Vitara", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L K15C", mileage:"20.6 km/l", ex:10.5, onroad:12.2},
+    {tier:"mid", fuel:"Hybrid", engine:"1.5L Strong Hybrid", mileage:"27.9 km/l", ex:13.6, onroad:15.8},
+    {tier:"top", fuel:"Hybrid", engine:"1.5L Strong Hybrid AWD", mileage:"25.1 km/l", ex:19.9, onroad:23.0},
+  ]},
+  { name:"Invicto", variants:[
+    {tier:"low", fuel:"Hybrid", engine:"1.5L Strong Hybrid Zeta+", mileage:"23.2 km/l", ex:25.4, onroad:29.5},
+    {tier:"top", fuel:"Hybrid", engine:"1.5L Strong Hybrid Alpha+", mileage:"23.2 km/l", ex:28.9, onroad:33.5},
+  ]},
+  { name:"Jimny", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L K15B Zeta MT", mileage:"16.4 km/l", ex:13.0, onroad:15.1},
+    {tier:"top", fuel:"Petrol", engine:"1.5L K15B AT Alpha", mileage:"16.4 km/l", ex:15.1, onroad:17.5},
+  ]},
+  { name:"e Vitara", variants:[
+    {tier:"low", fuel:"Electric", engine:"Single motor, 49 kWh", mileage:"346 km range", ex:10.49, onroad:12.2},
+    {tier:"top", fuel:"Electric", engine:"Single motor, 61 kWh", mileage:"500 km range", ex:19.0, onroad:22.0},
+  ]},
+]},
+{ brand:"Mercedes-Benz", legacy:[
+    {name:"A-Class Limousine", years:"2021–2024", note:"Compact sedan, 1.3L turbo"},
+    {name:"CLA", years:"2015–2020", note:"Compact 4-door coupe"},
+    {name:"B-Class", years:"2015–2020", note:"Compact MPV/hatchback"},
+  ], models:[
+  { name:"C-Class", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L C200 Progressive", mileage:"16.6 km/l", ex:60.5, onroad:69.3},
+    {tier:"top", fuel:"Diesel", engine:"2.0L C300d AMG Line", mileage:"20.5 km/l", ex:71.5, onroad:81.9},
+  ]},
+  { name:"E-Class", variants:[
+    {tier:"low", fuel:"Petrol", engine:"2.0L E200 Progressive", mileage:"13.6 km/l", ex:78.0, onroad:89.4},
+    {tier:"top", fuel:"Diesel", engine:"2.0L E220d AMG Line", mileage:"17.9 km/l", ex:91.0, onroad:104.3},
+  ]},
+  { name:"GLA", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.3L GLA200 Progressive", mileage:"15.6 km/l", ex:51.5, onroad:59.0},
+    {tier:"top", fuel:"Diesel", engine:"2.0L GLA220d 4MATIC AMG Line", mileage:"17.0 km/l", ex:58.0, onroad:66.5},
+  ]},
+  { name:"GLC", variants:[
+    {tier:"low", fuel:"Petrol", engine:"2.0L GLC200 Progressive", mileage:"14.3 km/l", ex:73.0, onroad:83.6},
+    {tier:"top", fuel:"Diesel", engine:"2.0L GLC300d 4MATIC AMG Line", mileage:"16.5 km/l", ex:87.0, onroad:99.7},
+  ]},
+  { name:"S-Class", variants:[
+    {tier:"low", fuel:"Diesel", engine:"3.0L S350d", mileage:"15.5 km/l", ex:168.0, onroad:192.4},
+    {tier:"top", fuel:"Petrol", engine:"4.0L S580 Maybach", mileage:"10.5 km/l", ex:265.0, onroad:303.5},
+  ]},
+]},
+{ brand:"MG Motor", legacy:[], models:[
+  { name:"Astor", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L NA", mileage:"15.3 km/l", ex:10.4, onroad:12.1},
+    {tier:"mid", fuel:"Petrol", engine:"1.3L Turbo CVT", mileage:"16.5 km/l", ex:13.9, onroad:16.1},
+    {tier:"top", fuel:"Petrol", engine:"1.3L Turbo CVT", mileage:"16.5 km/l", ex:16.8, onroad:19.4},
+  ]},
+  { name:"Hector", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L Turbo", mileage:"14.1 km/l", ex:14.5, onroad:16.8},
+    {tier:"mid", fuel:"Diesel", engine:"2.0L Turbo", mileage:"16.8 km/l", ex:18.2, onroad:21.1},
+    {tier:"top", fuel:"Petrol", engine:"1.5L Turbo Hybrid AT", mileage:"14.9 km/l", ex:22.4, onroad:25.9},
+  ]},
+  { name:"Hector Plus", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L Turbo Style", mileage:"13.8 km/l", ex:15.2, onroad:17.6},
+    {tier:"top", fuel:"Petrol", engine:"1.5L Turbo Hybrid AT Sharp", mileage:"14.7 km/l", ex:23.0, onroad:26.6},
+  ]},
+  { name:"ZS EV", variants:[
+    {tier:"low", fuel:"Electric", engine:"Single motor, 50.3 kWh", mileage:"325 km range", ex:18.98, onroad:21.9},
+    {tier:"mid", fuel:"Electric", engine:"Single motor, 50.3 kWh", mileage:"325 km range", ex:22.5, onroad:26.0},
+    {tier:"top", fuel:"Electric", engine:"Single motor, 50.3 kWh", mileage:"325 km range", ex:24.98, onroad:28.9},
+  ]},
+  { name:"Comet EV", variants:[
+    {tier:"low", fuel:"Electric", engine:"Single motor, 17.3 kWh Pace", mileage:"230 km range", ex:6.99, onroad:8.1},
+    {tier:"top", fuel:"Electric", engine:"Single motor, 17.3 kWh Plush", mileage:"230 km range", ex:9.98, onroad:11.6},
+  ]},
+  { name:"Windsor EV", variants:[
+    {tier:"low", fuel:"Electric", engine:"Single motor, 38 kWh Excite", mileage:"331 km range", ex:13.99, onroad:16.2},
+    {tier:"top", fuel:"Electric", engine:"Single motor, 52.9 kWh Essence Pro", mileage:"449 km range", ex:17.99, onroad:20.8},
+  ]},
+  { name:"Gloster", variants:[
+    {tier:"low", fuel:"Diesel", engine:"2.0L Twin-Turbo Sharp", mileage:"12.3 km/l", ex:38.9, onroad:44.9},
+    {tier:"top", fuel:"Diesel", engine:"2.0L Twin-Turbo AWD Savvy", mileage:"12.1 km/l", ex:43.9, onroad:50.7},
+  ]},
+]},
+{ brand:"Mini", legacy:[
+    {name:"Clubman", years:"2016–2021", note:"6-door estate hatchback"},
+  ], models:[
+  { name:"Cooper 3-Door", variants:[
+    {tier:"top", fuel:"Petrol", engine:"2.0L Turbo Cooper S", mileage:"16.9 km/l", ex:41.5, onroad:47.6},
+  ]},
+  { name:"Cooper Countryman", variants:[
+    {tier:"top", fuel:"Petrol", engine:"2.0L Turbo Cooper S ALL4", mileage:"14.5 km/l", ex:45.0, onroad:51.7},
+  ]},
+  { name:"Cooper Convertible", variants:[
+    {tier:"top", fuel:"Petrol", engine:"2.0L Turbo Cooper S", mileage:"16.0 km/l", ex:44.9, onroad:51.6},
+  ]},
+]},
+{ brand:"Nissan", legacy:[
+    {name:"Sunny", years:"2011–2020", note:"Compact sedan"},
+    {name:"Micra", years:"2010–2020", note:"Premium hatchback"},
+    {name:"Terrano", years:"2013–2020", note:"Compact SUV"},
+    {name:"Evalia", years:"2012–2017", note:"MPV/van"},
+  ], models:[
+  { name:"Magnite", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.0L NA", mileage:"19.4 km/l", ex:6.0, onroad:7.0},
+    {tier:"mid", fuel:"Petrol", engine:"1.0L Turbo CVT", mileage:"17.7 km/l", ex:9.0, onroad:10.5},
+    {tier:"top", fuel:"Petrol", engine:"1.0L Turbo CVT", mileage:"17.7 km/l", ex:11.5, onroad:13.3},
+  ]},
+  { name:"X-Trail", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L VC-Turbo", mileage:"14.2 km/l", ex:21.0, onroad:24.3},
+    {tier:"mid", fuel:"Petrol", engine:"1.5L VC-Turbo AWD", mileage:"13.5 km/l", ex:24.5, onroad:28.3},
+    {tier:"top", fuel:"Petrol", engine:"1.5L e-Power AWD", mileage:"18.0 km/l", ex:29.9, onroad:34.5},
+  ]},
+]},
+{ brand:"Porsche", legacy:[
+    {name:"Boxster", years:"2005–2018", note:"Mid-engine roadster"},
+    {name:"Cayman", years:"2006–2018", note:"Mid-engine coupe"},
+  ], models:[
+  { name:"718", variants:[
+    {tier:"top", fuel:"Petrol", engine:"2.0L Turbo Flat-4", mileage:"11.5 km/l", ex:106.0, onroad:121.7},
+  ]},
+  { name:"911", variants:[
+    {tier:"top", fuel:"Petrol", engine:"3.0L Twin-Turbo Flat-6 Carrera", mileage:"9.8 km/l", ex:189.0, onroad:216.9},
+  ]},
+  { name:"Macan", variants:[
+    {tier:"low", fuel:"Petrol", engine:"2.0L Turbo", mileage:"12.5 km/l", ex:87.0, onroad:99.9},
+    {tier:"top", fuel:"Petrol", engine:"2.9L Twin-Turbo V6 GTS", mileage:"10.2 km/l", ex:115.0, onroad:132.1},
+  ]},
+  { name:"Cayenne", variants:[
+    {tier:"low", fuel:"Petrol", engine:"3.0L Turbo V6", mileage:"9.8 km/l", ex:132.0, onroad:152.0},
+    {tier:"top", fuel:"Petrol", engine:"4.0L Twin-Turbo V8 Turbo GT", mileage:"7.0 km/l", ex:235.0, onroad:270.0},
+  ]},
+  { name:"Taycan", variants:[
+    {tier:"top", fuel:"Electric", engine:"Dual motor AWD, 93.4 kWh", mileage:"484 km range", ex:166.0, onroad:190.0},
+  ]},
+]},
+{ brand:"Renault", legacy:[
+    {name:"Duster", years:"2012–2022", note:"Compact SUV, previous generation"},
+    {name:"Lodgy", years:"2015–2019", note:"MPV"},
+    {name:"Scala", years:"2012–2017", note:"Compact sedan"},
+    {name:"Captur", years:"2017–2020", note:"Compact SUV"},
+  ], models:[
+  { name:"Kwid", variants:[
+    {tier:"low", fuel:"Petrol", engine:"0.8L SCe", mileage:"22.0 km/l", ex:4.7, onroad:5.5},
+    {tier:"mid", fuel:"Petrol", engine:"1.0L SCe", mileage:"21.6 km/l", ex:5.8, onroad:6.8},
+    {tier:"top", fuel:"Petrol", engine:"1.0L SCe AMT", mileage:"22.3 km/l", ex:6.9, onroad:8.0},
+  ]},
+  { name:"Triber", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.0L SCe", mileage:"19.0 km/l", ex:6.3, onroad:7.4},
+    {tier:"mid", fuel:"Petrol", engine:"1.0L SCe AMT", mileage:"18.5 km/l", ex:7.9, onroad:9.2},
+    {tier:"top", fuel:"CNG", engine:"1.0L SCe Bi-Fuel", mileage:"26.0 km/kg", ex:8.6, onroad:10.0},
+  ]},
+  { name:"Kiger", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.0L NA", mileage:"19.5 km/l", ex:6.5, onroad:7.6},
+    {tier:"mid", fuel:"Petrol", engine:"1.0L Turbo", mileage:"18.8 km/l", ex:9.0, onroad:10.5},
+    {tier:"top", fuel:"Petrol", engine:"1.0L Turbo CVT", mileage:"17.4 km/l", ex:10.9, onroad:12.6},
+  ]},
+]},
+{ brand:"Rolls-Royce", legacy:[
+    {name:"Silver Shadow (heritage)", years:"1965–1980", note:"Historic model, not sold new in India"},
+  ], models:[
+  { name:"Ghost", variants:[
+    {tier:"top", fuel:"Petrol", engine:"6.75L Twin-Turbo V12", mileage:"7.2 km/l", ex:650.0, onroad:745.0},
+  ]},
+  { name:"Phantom", variants:[
+    {tier:"top", fuel:"Petrol", engine:"6.75L Twin-Turbo V12", mileage:"6.8 km/l", ex:960.0, onroad:1101.0},
+  ]},
+  { name:"Cullinan", variants:[
+    {tier:"top", fuel:"Petrol", engine:"6.75L Twin-Turbo V12", mileage:"6.5 km/l", ex:895.0, onroad:1027.0},
+  ]},
+  { name:"Spectre", variants:[
+    {tier:"top", fuel:"Electric", engine:"Dual motor AWD, 102 kWh", mileage:"530 km range", ex:790.0, onroad:906.0},
+  ]},
+]},
+{ brand:"Skoda", legacy:[
+    {name:"Fabia", years:"2008–2015", note:"Premium hatchback"},
+    {name:"Rapid", years:"2011–2021", note:"Compact sedan"},
+    {name:"Yeti", years:"2010–2017", note:"Compact SUV"},
+    {name:"Laura", years:"2007–2015", note:"Executive sedan (badged Octavia elsewhere)"},
+  ], models:[
+  { name:"Kushaq", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.0L TSI", mileage:"18.2 km/l", ex:11.6, onroad:13.5},
+    {tier:"mid", fuel:"Petrol", engine:"1.0L TSI AT", mileage:"17.6 km/l", ex:14.4, onroad:16.7},
+    {tier:"top", fuel:"Petrol", engine:"1.5L TSI DSG", mileage:"18.1 km/l", ex:18.4, onroad:21.3},
+  ]},
+  { name:"Slavia", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.0L TSI", mileage:"19.2 km/l", ex:11.4, onroad:13.2},
+    {tier:"mid", fuel:"Petrol", engine:"1.0L TSI AT", mileage:"18.7 km/l", ex:14.1, onroad:16.3},
+    {tier:"top", fuel:"Petrol", engine:"1.5L TSI DSG", mileage:"19.2 km/l", ex:18.0, onroad:20.8},
+  ]},
+  { name:"Kodiaq", variants:[
+    {tier:"low", fuel:"Petrol", engine:"2.0L TSI 4x4", mileage:"12.7 km/l", ex:37.6, onroad:43.4},
+    {tier:"top", fuel:"Petrol", engine:"2.0L TSI 4x4 Sportline", mileage:"12.7 km/l", ex:41.0, onroad:47.3},
+  ]},
+  { name:"Superb", variants:[
+    {tier:"low", fuel:"Petrol", engine:"2.0L TSI Sportline", mileage:"14.7 km/l", ex:51.5, onroad:59.0},
+    {tier:"top", fuel:"Petrol", engine:"2.0L TSI L&K", mileage:"14.7 km/l", ex:54.5, onroad:62.5},
+  ]},
+  { name:"Kylaq", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.0L TSI MT", mileage:"19.4 km/l", ex:8.25, onroad:9.6},
+    {tier:"top", fuel:"Petrol", engine:"1.0L TSI DCT", mileage:"18.7 km/l", ex:13.5, onroad:15.7},
+  ]},
+]},
+{ brand:"Tata Motors", legacy:[
+    {name:"Indica", years:"1998–2018", note:"India's first indigenously designed hatchback"},
+    {name:"Indigo", years:"2002–2018", note:"Sedan, built on Indica platform"},
+    {name:"Sumo", years:"1994–2019", note:"Rugged MUV, decades in production"},
+    {name:"Nano", years:"2008–2018", note:"World's cheapest car at launch"},
+    {name:"Hexa", years:"2017–2020", note:"7-seat crossover MPV"},
+  ], models:[
+  { name:"Tiago", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L Revotron", mileage:"19.9 km/l", ex:5.6, onroad:6.5},
+    {tier:"mid", fuel:"CNG", engine:"1.2L Revotron Bi-Fuel", mileage:"26.5 km/kg", ex:7.5, onroad:8.7},
+    {tier:"top", fuel:"Petrol", engine:"1.2L Revotron AMT", mileage:"19.3 km/l", ex:8.5, onroad:9.9},
+  ]},
+  { name:"Tigor", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L Revotron XE", mileage:"20.0 km/l", ex:6.3, onroad:7.3},
+    {tier:"top", fuel:"CNG", engine:"1.2L Revotron AMT Bi-Fuel XZ+", mileage:"26.2 km/kg", ex:9.4, onroad:10.9},
+  ]},
+  { name:"Altroz", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L Revotron XE", mileage:"19.3 km/l", ex:6.8, onroad:7.9},
+    {tier:"top", fuel:"Petrol", engine:"1.2L Turbo DCA XZ+(O)", mileage:"19.8 km/l", ex:11.3, onroad:13.1},
+  ]},
+  { name:"Punch", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L Revotron Pure", mileage:"20.1 km/l", ex:6.1, onroad:7.1},
+    {tier:"top", fuel:"Petrol", engine:"1.2L Revotron AMT Creative+", mileage:"19.7 km/l", ex:10.5, onroad:12.2},
+  ]},
+  { name:"Nexon", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L Turbo", mileage:"17.4 km/l", ex:8.0, onroad:9.3},
+    {tier:"mid", fuel:"Diesel", engine:"1.5L Turbo", mileage:"23.2 km/l", ex:11.7, onroad:13.6},
+    {tier:"top", fuel:"Petrol", engine:"1.2L Turbo AT Fearless+", mileage:"16.8 km/l", ex:15.4, onroad:17.9},
+  ]},
+  { name:"Nexon EV", variants:[
+    {tier:"low", fuel:"Electric", engine:"30 kWh Creative", mileage:"275 km range", ex:12.5, onroad:14.5},
+    {tier:"top", fuel:"Electric", engine:"45 kWh Empowered+", mileage:"465 km range", ex:17.9, onroad:20.7},
+  ]},
+  { name:"Curvv", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L Turbo Creative", mileage:"17.2 km/l", ex:10.0, onroad:11.6},
+    {tier:"top", fuel:"Petrol", engine:"1.2L Turbo DCT Accomplished+", mileage:"16.8 km/l", ex:18.3, onroad:21.2},
+  ]},
+  { name:"Curvv EV", variants:[
+    {tier:"low", fuel:"Electric", engine:"45 kWh Creative", mileage:"502 km range", ex:17.5, onroad:20.3},
+    {tier:"top", fuel:"Electric", engine:"55 kWh Accomplished+", mileage:"585 km range", ex:21.5, onroad:24.9},
+  ]},
+  { name:"Harrier", variants:[
+    {tier:"low", fuel:"Diesel", engine:"2.0L Kryotec", mileage:"16.8 km/l", ex:15.5, onroad:18.0},
+    {tier:"mid", fuel:"Diesel", engine:"2.0L Kryotec AT", mileage:"14.6 km/l", ex:19.7, onroad:22.8},
+    {tier:"top", fuel:"Diesel", engine:"2.0L Kryotec AT AWD", mileage:"13.7 km/l", ex:24.5, onroad:28.3},
+  ]},
+  { name:"Safari", variants:[
+    {tier:"low", fuel:"Diesel", engine:"2.0L Kryotec Smart", mileage:"16.1 km/l", ex:15.5, onroad:18.0},
+    {tier:"top", fuel:"Diesel", engine:"2.0L Kryotec AT Accomplished+", mileage:"14.6 km/l", ex:27.3, onroad:31.6},
+  ]},
+  { name:"Sierra", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L Turbo Smart", mileage:"16.0 km/l", ex:12.49, onroad:14.5},
+    {tier:"mid", fuel:"Petrol", engine:"1.5L Turbo DCT Accomplished", mileage:"15.5 km/l", ex:17.5, onroad:20.3},
+    {tier:"top", fuel:"Electric", engine:"Single motor, 60 kWh", mileage:"500 km range", ex:22.0, onroad:25.5},
+  ]},
+]},
+{ brand:"Toyota", legacy:[
+    {name:"Etios", years:"2010–2020", note:"Sedan/hatchback (Liva)"},
+    {name:"Corolla Altis", years:"2003–2021", note:"Executive sedan"},
+    {name:"Qualis", years:"2000–2004", note:"MUV, early Toyota India icon"},
+    {name:"Land Cruiser Prado", years:"2009–2020", note:"Mid-size 4x4 SUV"},
+  ], models:[
+  { name:"Glanza", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L NA", mileage:"22.3 km/l", ex:6.7, onroad:7.8},
+    {tier:"mid", fuel:"CNG", engine:"1.2L Bi-Fuel", mileage:"31.6 km/kg", ex:8.2, onroad:9.5},
+    {tier:"top", fuel:"Petrol", engine:"1.2L AMT", mileage:"22.7 km/l", ex:9.8, onroad:11.4},
+  ]},
+  { name:"Taisor", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.2L NA E", mileage:"21.6 km/l", ex:7.7, onroad:8.9},
+    {tier:"top", fuel:"Petrol", engine:"1.0L Turbo DCT G", mileage:"20.0 km/l", ex:13.5, onroad:15.6},
+  ]},
+  { name:"Rumion", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L NA S", mileage:"18.7 km/l", ex:9.6, onroad:11.1},
+    {tier:"top", fuel:"Petrol", engine:"1.5L AT V", mileage:"17.4 km/l", ex:13.7, onroad:15.9},
+  ]},
+  { name:"Urban Cruiser Hyryder", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.5L NA Neodrive S", mileage:"20.3 km/l", ex:11.4, onroad:13.2},
+    {tier:"top", fuel:"Hybrid", engine:"1.5L Strong Hybrid AT V", mileage:"27.9 km/l", ex:19.9, onroad:23.0},
+  ]},
+  { name:"Innova Crysta", variants:[
+    {tier:"low", fuel:"Diesel", engine:"2.4L D-4D", mileage:"15.6 km/l", ex:19.9, onroad:23.0},
+    {tier:"mid", fuel:"Diesel", engine:"2.4L D-4D AT", mileage:"14.3 km/l", ex:23.5, onroad:27.2},
+    {tier:"top", fuel:"Petrol", engine:"2.7L Dual VVT-i", mileage:"11.3 km/l", ex:26.4, onroad:30.5},
+  ]},
+  { name:"Innova Hycross", variants:[
+    {tier:"low", fuel:"Petrol", engine:"2.0L NA G", mileage:"15.7 km/l", ex:20.0, onroad:23.1},
+    {tier:"top", fuel:"Hybrid", engine:"2.0L Strong Hybrid AT ZX(O)", mileage:"21.1 km/l", ex:31.4, onroad:36.3},
+  ]},
+  { name:"Fortuner", variants:[
+    {tier:"low", fuel:"Diesel", engine:"2.8L D-4D 4x2", mileage:"12.4 km/l", ex:34.0, onroad:39.3},
+    {tier:"mid", fuel:"Diesel", engine:"2.8L D-4D AT 4x2", mileage:"12.4 km/l", ex:37.8, onroad:43.7},
+    {tier:"top", fuel:"Diesel", engine:"2.8L D-4D AT 4x4", mileage:"10.2 km/l", ex:45.2, onroad:52.2},
+  ]},
+  { name:"Camry", variants:[
+    {tier:"top", fuel:"Hybrid", engine:"2.5L Strong Hybrid", mileage:"23.3 km/l", ex:48.0, onroad:55.1},
+  ]},
+]},
+{ brand:"Volkswagen", legacy:[
+    {name:"Polo", years:"2010–2022", note:"Premium hatchback, cult following"},
+    {name:"Vento", years:"2010–2022", note:"Compact sedan"},
+    {name:"Ameo", years:"2016–2020", note:"Compact sedan"},
+    {name:"Jetta", years:"2008–2019", note:"Executive sedan"},
+  ], models:[
+  { name:"Virtus", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.0L TSI", mileage:"19.4 km/l", ex:11.6, onroad:13.5},
+    {tier:"mid", fuel:"Petrol", engine:"1.0L TSI AT", mileage:"18.7 km/l", ex:14.3, onroad:16.6},
+    {tier:"top", fuel:"Petrol", engine:"1.5L TSI DSG", mileage:"19.4 km/l", ex:18.5, onroad:21.4},
+  ]},
+  { name:"Taigun", variants:[
+    {tier:"low", fuel:"Petrol", engine:"1.0L TSI", mileage:"18.0 km/l", ex:11.8, onroad:13.7},
+    {tier:"mid", fuel:"Petrol", engine:"1.0L TSI AT", mileage:"17.7 km/l", ex:14.6, onroad:16.9},
+    {tier:"top", fuel:"Petrol", engine:"1.5L TSI DSG", mileage:"18.0 km/l", ex:18.7, onroad:21.6},
+  ]},
+  { name:"Tiguan", variants:[
+    {tier:"top", fuel:"Petrol", engine:"2.0L TSI 4Motion", mileage:"12.6 km/l", ex:35.8, onroad:41.3},
+  ]},
+]},
+{ brand:"Volvo", legacy:[
+    {name:"S60", years:"2011–2021", note:"Executive sedan"},
+    {name:"V40", years:"2013–2019", note:"Premium hatchback"},
+  ], models:[
+  { name:"XC40", variants:[
+    {tier:"low", fuel:"Petrol", engine:"2.0L B4 Mild-Hybrid Momentum", mileage:"12.9 km/l", ex:47.6, onroad:54.6},
+    {tier:"top", fuel:"Petrol", engine:"2.0L B4 Ultimate Dark", mileage:"12.7 km/l", ex:52.9, onroad:60.7},
+  ]},
+  { name:"XC60", variants:[
+    {tier:"low", fuel:"Petrol", engine:"2.0L B5 Momentum", mileage:"12.9 km/l", ex:68.9, onroad:79.0},
+    {tier:"top", fuel:"Petrol", engine:"2.0L B5 Ultimate", mileage:"12.7 km/l", ex:74.9, onroad:85.9},
+  ]},
+  { name:"XC90", variants:[
+    {tier:"low", fuel:"Petrol", engine:"2.0L B6 Momentum", mileage:"10.8 km/l", ex:96.9, onroad:111.1},
+    {tier:"top", fuel:"Petrol", engine:"2.0L B6 Ultimate", mileage:"10.6 km/l", ex:101.9, onroad:116.9},
+  ]},
+  { name:"S90", variants:[
+    {tier:"low", fuel:"Petrol", engine:"2.0L B5 Momentum", mileage:"14.4 km/l", ex:66.9, onroad:76.7},
+    {tier:"top", fuel:"Petrol", engine:"2.0L B5 Ultimate", mileage:"14.2 km/l", ex:71.9, onroad:82.5},
+  ]},
+]},
+];
+
+// ---------- HELPERS ----------
+const tierLabel = t => t==="low" ? "Low-end" : t==="mid" ? "Mid-range" : "Top-end";
+const tierTagClass = t => t==="low" ? "tag-low" : t==="mid" ? "tag-mid" : "tag-top";
+const fmtLakh = v => v >= 100 ? "₹" + (v/100).toFixed(2) + " Cr" : "₹" + v.toFixed(2) + " L";
+
+// ---------- BODY TYPE CLASSIFICATION ----------
+const BODY_TYPE = {
+  "A4":"Sedan","A6":"Sedan","Q3":"SUV","Q5":"SUV","Q7":"SUV",
+  "2 Series Gran Coupe":"Coupe","3 Series":"Sedan","5 Series":"Sedan","X1":"SUV","X3":"SUV","X5":"SUV","M2":"Coupe","M3":"Sedan","M4":"Coupe","M5":"Sedan","M8":"Coupe",
+  "Atto 3":"SUV","Seal":"Sedan","Seal U":"SUV",
+  "Continental GT":"Coupe","Flying Spur":"Sedan","Bentayga":"SUV",
+  "C3":"Hatchback","C3 Aircross":"SUV","Basalt":"SUV",
+  "Roma":"Coupe","Purosangue":"SUV","296 GTB":"Coupe",
+  "Gurkha":"SUV",
+  "Amaze":"Sedan","City":"Sedan","Elevate":"SUV",
+  "Grand i10 Nios":"Hatchback","i20":"Hatchback","Aura":"Sedan","Venue":"SUV","Creta":"SUV","Alcazar":"SUV","Verna":"Sedan","Tucson":"SUV",
+  "D-Max V-Cross":"Pickup","MU-X":"SUV",
+  "F-Pace":"SUV",
+  "Compass":"SUV","Meridian":"SUV",
+  "Sonet":"SUV","Seltos":"SUV","Carens":"MUV","Syros":"SUV","EV6":"SUV",
+  "Urus":"SUV","Huracán":"Coupe","Revuelto":"Coupe",
+  "Defender":"SUV","Discovery Sport":"SUV","Discovery":"SUV","Range Rover Velar":"SUV","Range Rover Sport":"SUV","Range Rover":"SUV",
+  "ES":"Sedan","NX":"SUV","RX":"SUV","LX":"SUV",
+  "Bolero":"SUV","Bolero Neo":"SUV","Scorpio Classic":"SUV","Scorpio-N":"SUV","Thar":"SUV","Thar Roxx":"SUV","XUV 3XO":"SUV","XUV700":"SUV","XEV 9e":"SUV",
+  "Alto K10":"Hatchback","S-Presso":"Hatchback","Celerio":"Hatchback","WagonR":"Hatchback","Swift":"Hatchback","Dzire":"Sedan","Baleno":"Hatchback","Ignis":"Hatchback","Fronx":"SUV","Brezza":"SUV","Ertiga":"MUV","XL6":"MUV","Grand Vitara":"SUV","Invicto":"MUV","Jimny":"SUV",
+  "C-Class":"Sedan","E-Class":"Sedan","GLA":"SUV","GLC":"SUV","S-Class":"Sedan",
+  "Astor":"SUV","Hector":"SUV","Hector Plus":"SUV","ZS EV":"SUV","Comet EV":"Hatchback","Windsor EV":"SUV","Gloster":"SUV",
+  "Cooper 3-Door":"Hatchback","Cooper Countryman":"SUV","Cooper Convertible":"Convertible",
+  "Magnite":"SUV","X-Trail":"SUV",
+  "718":"Coupe","911":"Coupe","Macan":"SUV","Cayenne":"SUV","Taycan":"Sedan",
+  "Kwid":"Hatchback","Triber":"MUV","Kiger":"SUV",
+  "Ghost":"Sedan","Phantom":"Sedan","Cullinan":"SUV","Spectre":"Coupe",
+  "Kushaq":"SUV","Slavia":"Sedan","Kodiaq":"SUV","Superb":"Sedan",
+  "Tiago":"Hatchback","Tigor":"Sedan","Altroz":"Hatchback","Punch":"SUV","Nexon":"SUV","Nexon EV":"SUV","Curvv":"SUV","Curvv EV":"SUV","Harrier":"SUV","Safari":"SUV",
+  "Glanza":"Hatchback","Taisor":"SUV","Rumion":"MUV","Urban Cruiser Hyryder":"SUV","Innova Crysta":"MUV","Innova Hycross":"MUV","Fortuner":"SUV","Camry":"Sedan",
+  "Virtus":"Sedan","Taigun":"SUV","Tiguan":"SUV",
+  "XC40":"SUV","XC60":"SUV","XC90":"SUV","S90":"Sedan",
+  "Creta Electric":"SUV","BE 6":"SUV","e Vitara":"SUV","Kylaq":"SUV","Sierra":"SUV",
+};
+function bodyTypeOf(modelName){ return BODY_TYPE[modelName] || "Vehicle"; }
+
+// ---------- SAFETY RATINGS ----------
+// Real, verified Bharat NCAP / Global NCAP results only — models not listed here have not been
+// officially crash-tested/published yet, so no rating is shown (never fabricated).
+const SAFETY_DATA = {
+  "Venue":         {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Mar 2026"},
+  "Seltos":        {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Mar 2026"},
+  "Punch":         {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Jan 2026"},
+  "Amaze":         {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Nov 2025", note:"An earlier 2024 Global NCAP test of the pre-update Amaze scored lower (2★ adult/0★ child) before Honda revised the safety kit — this 5★ reflects the current tested version."},
+  "C3 Aircross":   {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Sep 2025"},
+  "Invicto":       {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Sep 2025"},
+  "Altroz":        {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Sep 2025"},
+  "Innova Hycross":{rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Jun 2025"},
+  "Dzire":         {rating:5, airbags:"6 (standard, all variants)", agency:"Global NCAP", tested:"2024"},
+  "Baleno":        {rating:4, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Jun 2025"},
+  "Nexon EV":      {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Apr 2025"},
+  "Syros":         {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Apr 2025"},
+  "XEV 9e":        {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Jan 2025"},
+  "Thar Roxx":     {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Nov 2024"},
+  "XUV 3XO":       {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Nov 2024"},
+  "Nexon":         {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Oct 2024"},
+  "Curvv":         {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Oct 2024"},
+  "Curvv EV":      {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Oct 2024"},
+  "Basalt":        {rating:4, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Oct 2024"},
+  "Harrier":       {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Dec 2023"},
+  "Safari":        {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Dec 2023"},
+  "Tucson":        {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"2025"},
+  "XUV700":        {rating:5, airbags:"2 (base) – 7 (top-spec)", agency:"Global NCAP", tested:"Nov 2021"},
+  "Scorpio-N":     {rating:5, airbags:"2 (base) – 6 (top-spec)", agency:"Global NCAP", tested:"2022"},
+  "Brezza":        {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"Jul 2026"},
+  "Taigun":        {rating:5, airbags:"6 (tested variant; varies by trim)", agency:"Global NCAP", tested:"2022"},
+  "Kushaq":        {rating:5, airbags:"6 (tested variant; varies by trim)", agency:"Global NCAP", tested:"2022"},
+  "Carens":        {rating:3, airbags:"6 (standard, all variants)", agency:"Global NCAP", tested:"Apr 2024", note:"Initially scored 0★ for adult protection; Kia improved the restraint system and a retest achieved 3★ adult / 5★ child."},
+  "Bolero Neo":    {rating:1, airbags:"2 (standard)", agency:"Global NCAP", tested:"2024", note:"Scored low on structural stability and occupant protection under the newer, stricter test protocol — shown here transparently, not to alarm but to inform."},
+  "S-Presso":      {rating:1, airbags:"2 (standard)", agency:"Global NCAP", tested:"2020", note:"Tested in 2020 under an older protocol — verify whether the current model year has since been updated."},
+  "XL6":           {rating:3, airbags:"2 (standard); 6 on higher trims", agency:"Global NCAP", tested:"2022", note:"Rating applies to the tested CNG configuration."},
+  "Sierra":        {rating:5, airbags:"6 (standard, all variants)", agency:"Bharat NCAP", tested:"2025"},
+};
+function safetyOf(modelName){ return SAFETY_DATA[modelName] || null; }
+
+// ---------- SEATING CAPACITY (typical; varies by variant) ----------
+const SEATS = {
+  "M2":4,"M4":4,"M8":4,"Continental GT":4,"911":4,"718":2,"Cooper Convertible":4,
+  "Cooper 3-Door":4,"Huracán":2,"Revuelto":2,"Roma":4,"296 GTB":2,"Purosangue":4,
+  "Carens":6,"Ertiga":7,"XL6":6,"Invicto":7,"Rumion":7,"Innova Crysta":7,"Innova Hycross":7,
+  "Triber":7,"Alcazar":6,"XUV700":7,"Safari":7,"Hector Plus":6,"Gloster":7,"Fortuner":7,
+  "Scorpio-N":7,"Scorpio Classic":8,"Bolero":8,"Bolero Neo":7,"Tucson":5,
+  "Discovery":7,"Discovery Sport":5,"Land Cruiser Prado":7,
+};
+function seatsOf(modelName){ return SEATS[modelName] || 5; }
+
+// ---------- WHEEL TYPE (typical pattern by trim tier — actual size varies by exact model/variant) ----------
+function wheelSpecOf(tier){
+  if(tier==="low") return "14–15 in steel wheels (typical)";
+  if(tier==="mid") return "15–16 in alloy wheels (typical)";
+  return "16–19 in alloy wheels (typical, model-dependent)";
+}
+
+// ---------- COMFORT & TECH (typical pattern by trim tier — not confirmed per exact model) ----------
+function comfortTechOf(tier){
+  if(tier==="low") return "Bluetooth (basic) · 2 speakers · manual AC · no 360° camera (typical for base trims)";
+  if(tier==="mid") return "Touchscreen + Bluetooth · 4 speakers · rear camera · 360° camera rare at this tier (typical)";
+  return "Large touchscreen + connected app · 6–8 speakers (premium audio on some models) · 360° camera common on top-end SUVs · sunroof & auto-fold ORVMs typical (model-dependent)";
+}
+
+// ---------- MULTI-CITY ON-ROAD PRICE (approximate — same caveats as the state estimator) ----------
+const COMPARE_CITIES = [
+  {city:"Delhi", state:"Delhi"}, {city:"Mumbai", state:"Maharashtra"}, {city:"Bengaluru", state:"Karnataka"},
+  {city:"Chennai", state:"Tamil Nadu"}, {city:"Hyderabad", state:"Telangana"},
+];
+
+// ---------- NEW TO CATALOG (when we actually added this model to the site — not vehicle launch date) ----------
+// ---------- NEWS / UPDATES (manually editable — just add/remove/edit objects in this array) ----------
+const NEWS_ITEMS = [
+  {date:"2026-08-01", type:"launch", text:"Rolls-Royce, Lamborghini, Ferrari and Bentley added to the catalog — full ultra-luxury coverage now live."},
+  {date:"2026-07-25", type:"update", text:"BMW M-series lineup completed: M2, M3, M4, M5 and M8 now listed with full specs."},
+  {date:"2026-07-20", type:"rating", text:"Maruti Suzuki Brezza earns a 5-star Bharat NCAP rating in its latest test — added to verified safety data."},
+  {date:"2026-06-15", type:"discontinued", text:"Skoda Octavia remains paused in India — still shown in Skoda's Legacy section for reference."},
+];
+function renderNewsStrip(){
+  const el = document.getElementById('newsSection');
+  if(!el) return;
+  const sorted = [...NEWS_ITEMS].sort((a,b)=> new Date(b.date)-new Date(a.date));
+  const icon = {launch:"🚀", update:"🔧", rating:"🛡", discontinued:"⏸"};
+  el.innerHTML = `
+    <div class="news-inner">
+      <span class="news-label">📰 Updates</span>
+      <div class="news-list">
+        ${sorted.map(n=>`<div class="news-item"><span class="news-date">${new Date(n.date).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</span> ${icon[n.type]||''} ${n.text}</div>`).join('')}
+      </div>
+    </div>`;
+}
+
+const NEW_IN_CATALOG = {
+  "Creta Electric":"2026-08-05", "BE 6":"2026-08-05", "e Vitara":"2026-08-05", "Kylaq":"2026-08-05", "Sierra":"2026-08-05",
+  "M2":"2026-07-18", "M3":"2026-07-18", "M8":"2026-07-18",
+  "Roma":"2026-07-22", "Purosangue":"2026-07-22", "296 GTB":"2026-07-22",
+  "Continental GT":"2026-07-15", "Flying Spur":"2026-07-15", "Bentayga":"2026-07-15",
+  "Urus":"2026-07-20", "Huracán":"2026-07-20", "Revuelto":"2026-07-20",
+  "Ghost":"2026-07-25", "Phantom":"2026-07-25", "Cullinan":"2026-07-25", "Spectre":"2026-07-25",
+};
+function isNewInCatalog(modelName){
+  const d = NEW_IN_CATALOG[modelName];
+  if(!d) return false;
+  const days = (Date.now() - new Date(d).getTime()) / (1000*60*60*24);
+  return days >= 0 && days <= 90;
+}
+
+// ---------- RESALE / TRADE-IN DEPRECIATION (illustrative — actual resale depends on condition, km, demand) ----------
+const DEPRECIATION_RATE = {Hatchback:0.15, Sedan:0.15, SUV:0.12, MUV:0.13, Coupe:0.20, Convertible:0.20, Pickup:0.14, Vehicle:0.15};
+function estimateResaleValue(originalPriceLakh, ageYears, bodyType){
+  const rate = DEPRECIATION_RATE[bodyType] ?? 0.15;
+  const value = originalPriceLakh * Math.pow(1-rate, ageYears);
+  return Math.max(value, originalPriceLakh*0.10);
+}
+
+// ---------- LOAN ELIGIBILITY (rule-of-thumb: EMI ≤ ~50% of monthly income minus obligations) ----------
+function estimateLoanEligibility(monthlyIncome, existingEMI, years, ratePct){
+  const maxEMI = Math.max(monthlyIncome*0.5 - existingEMI, 0);
+  const r = (ratePct/100)/12;
+  const n = years*12;
+  if(maxEMI<=0) return {maxLoan:0, maxEMI:0};
+  const maxLoan = r===0 ? maxEMI*n : maxEMI * (Math.pow(1+r,n)-1) / (r*Math.pow(1+r,n));
+  return {maxLoan, maxEMI};
+}
+
+// ---------- TRUE COST OF OWNERSHIP (5 years) — fuel/charging + insurance + depreciation + service, all illustrative ----------
+const TYPICAL_MILEAGE = {
+  Petrol:{Hatchback:20, Sedan:18, SUV:16, MUV:15, Coupe:14, Convertible:13, Pickup:14},
+  Diesel:{Hatchback:22, Sedan:20, SUV:18, MUV:17, Coupe:16, Convertible:15, Pickup:16},
+  CNG:{Hatchback:28, Sedan:26, SUV:22, MUV:21, Coupe:20, Convertible:20, Pickup:20},
+  Electric:{Hatchback:7, Sedan:6.5, SUV:5.5, MUV:5, Coupe:5.5, Convertible:5, Pickup:5}, // km per kWh-equivalent
+};
+const TYPICAL_SERVICE_PER_YEAR = {Hatchback:8000, Sedan:10000, SUV:12000, MUV:11000, Coupe:22000, Convertible:24000, Pickup:13000};
+function estimateTCO(priceLakh, segment, fuel, monthlyKm){
+  const priceRs = priceLakh * 100000;
+  // Depreciation over 5 years
+  const rate = DEPRECIATION_RATE[segment] ?? 0.15;
+  const valueAfter5 = priceRs * Math.pow(1-rate, 5);
+  const depreciation = priceRs - valueAfter5;
+  // Fuel/charging over 5 years
+  const eff = (TYPICAL_MILEAGE[fuel] && TYPICAL_MILEAGE[fuel][segment]) || 16;
+  const unitPrice = fuel==="Electric" ? 8 : fuel==="CNG" ? 85 : fuel==="Diesel" ? 92 : 105;
+  const totalKm = monthlyKm * 12 * 5;
+  const fuelCost = (totalKm / eff) * unitPrice;
+  // Insurance (rough: ~3.5% of on-road price per year average across 5 years, IDV declines but premium base doesn't scale 1:1)
+  const insurance = priceRs * 0.035 * 5;
+  // Service & maintenance
+  const service = (TYPICAL_SERVICE_PER_YEAR[segment] ?? 10000) * 5;
+  const total = depreciation + fuelCost + insurance + service;
+  return {depreciation, fuelCost, insurance, service, total};
+}
+
+// ---------- LOCALSTORAGE HELPERS (favorites, ratings, recently viewed persist across visits) ----------
+function lsGet(key, fallback){
+  try{ const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }catch(e){ return fallback; }
+}
+function lsSet(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){}
+}
+function ratingKey(brand, model){ return brand+'::'+model; }
+
+function dealerMapsUrl(brand){
+  return "https://www.google.com/maps/search/" + encodeURIComponent(brand + " car dealer near me");
+}
+
+// ---------- FAVORITES ----------
+function getFavorites(){ return lsGet('pam_favorites', []); }
+function isFavorited(brand, model, vindex){
+  return getFavorites().includes(compareKey(brand, model, vindex));
+}
+function toggleFavorite(brand, model, vindex){
+  const key = compareKey(brand, model, vindex);
+  let favs = getFavorites();
+  if(favs.includes(key)) favs = favs.filter(k=>k!==key);
+  else favs.push(key);
+  lsSet('pam_favorites', favs);
+}
+function openFavoritesModal(){
+  const favs = getFavorites();
+  const items = favs.map(key=>{
+    const [brand, model, vindex] = key.split('::');
+    const v = findVariant(brand, model, parseInt(vindex));
+    return v ? {brand, model, vindex, v} : null;
+  }).filter(Boolean);
+
+  let modal = document.getElementById('favModal');
+  if(!modal){ modal = document.createElement('div'); modal.id='favModal'; modal.className='compare-modal'; document.body.appendChild(modal); }
+  modal.innerHTML = `
+    <div class="compare-modal-inner">
+      <div class="compare-modal-head">
+        <h3 class="display">Your favorites</h3>
+        <button onclick="document.getElementById('favModal').classList.remove('open')" class="compare-close">✕</button>
+      </div>
+      ${items.length===0 ? '<div class="quiz-empty">No favorites saved yet — tap ♡ Save to favorites on any car.</div>' : `
+      <div class="quiz-results">
+        ${items.map(x=>`
+          <div class="quiz-card">
+            <div class="qc-tier">${tierLabel(x.v.tier)} · ${bodyTypeOf(x.model)}</div>
+            <h5>${x.brand} ${x.model}</h5>
+            <div class="qc-line">${x.v.fuel} · ${x.v.engine}</div>
+            <div class="qc-price">${fmtLakh(x.v.onroad)} on-road est.</div>
+            <a class="qc-link" href="#brand-${x.brand.replace(/\s+/g,'-')}" onclick="document.getElementById('favModal').classList.remove('open'); jumpToAndOpen('${x.brand}','${x.model.replace(/'/g,"\\'")}')">View →</a>
+          </div>
+        `).join('')}
+      </div>`}
+    </div>`;
+  modal.classList.add('open');
+}
+
+// ---------- RATINGS (stars + short comment, per model) ----------
+function getRatings(brand, model){ return lsGet('pam_ratings_'+ratingKey(brand,model), []); }
+function addRating(brand, model, stars, comment){
+  const list = getRatings(brand, model);
+  list.push({stars, comment: (comment||'').slice(0,200), date: new Date().toISOString()});
+  lsSet('pam_ratings_'+ratingKey(brand,model), list);
+}
+function renderRatingBlock(brand, model){
+  const ratings = getRatings(brand, model);
+  const avg = ratings.length ? (ratings.reduce((s,r)=>s+r.stars,0)/ratings.length) : 0;
+  const rid = (brand+'-'+model).replace(/[^a-zA-Z0-9]/g,'-');
+  return `
+    <div class="user-rating-block">
+      <div class="urb-head">
+        <span>⭐ Customer ratings ${ratings.length ? `(${avg.toFixed(1)}/5 · ${ratings.length} review${ratings.length>1?'s':''})` : '(no reviews yet)'}</span>
+      </div>
+      ${ratings.slice(-3).reverse().map(r=>`<div class="urb-comment">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)} <span>${r.comment ? '— '+r.comment : ''}</span></div>`).join('')}
+      <div class="urb-form">
+        <div class="urb-stars" id="stars-${rid}" data-brand="${brand}" data-model="${model}">
+          ${[1,2,3,4,5].map(n=>`<span class="urb-star" data-val="${n}" onclick="setRatingStars('${rid}',${n})">☆</span>`).join('')}
+        </div>
+        <input type="text" class="urb-input" id="comment-${rid}" maxlength="200" placeholder="Short comment (optional)">
+        <button class="urb-submit" onclick="submitRating('${rid}','${brand.replace(/'/g,"\\'")}','${model.replace(/'/g,"\\'")}')">Submit review</button>
+      </div>
+    </div>`;
+}
+function setRatingStars(rid, val){
+  const box = document.getElementById('stars-'+rid);
+  box.dataset.selected = val;
+  box.querySelectorAll('.urb-star').forEach(s=>{
+    s.textContent = parseInt(s.dataset.val) <= val ? '★' : '☆';
+  });
+}
+function submitRating(rid, brand, model){
+  const box = document.getElementById('stars-'+rid);
+  const stars = parseInt(box.dataset.selected || '0');
+  if(!stars){ alert('Please select a star rating first.'); return; }
+  const comment = document.getElementById('comment-'+rid).value;
+  addRating(brand, model, stars, comment);
+  render();
+}
+
+// ---------- RECENTLY VIEWED / CONTINUE BROWSING ----------
+function trackRecentlyViewed(brand, model){
+  let recent = lsGet('pam_recent', []);
+  recent = recent.filter(r=> !(r.brand===brand && r.model===model));
+  recent.unshift({brand, model});
+  recent = recent.slice(0, 8);
+  lsSet('pam_recent', recent);
+  renderRecentlyViewedStrip();
+}
+function renderRecentlyViewedStrip(){
+  const strip = document.getElementById('recentStrip');
+  if(!strip) return;
+  const recent = lsGet('pam_recent', []);
+  if(recent.length===0){ strip.style.display='none'; return; }
+  strip.style.display='block';
+  const chips = recent.map(r=>`<button class="recent-chip" onclick="jumpToAndOpen('${r.brand.replace(/'/g,"\\'")}','${r.model.replace(/'/g,"\\'")}')">${r.brand} ${r.model}</button>`).join('');
+  strip.innerHTML = `
+    <div class="recent-inner">
+      <span class="recent-label">🕐 Continue browsing:</span>
+      <div class="recent-ticker-viewport">
+        <div class="recent-ticker-track">${chips}${chips}</div>
+      </div>
+    </div>`;
+}
+
+// ---------- STATE-WISE ON-ROAD PRICE ESTIMATES ----------
+// Approximate total RTO road-tax % on ex-showroom price. Actual tax depends on exact price
+// slab, fuel type (EVs are exempt/discounted in many states), and changes periodically —
+// always treat these as indicative, and verify with your local RTO before budgeting.
+const STATE_TAX = {
+  "All-India (approx.)": 15,
+  "Delhi": 10, "Maharashtra": 13, "Karnataka": 18, "Tamil Nadu": 15, "Telangana": 14,
+  "Uttar Pradesh": 10, "West Bengal": 13, "Gujarat": 12, "Rajasthan": 10, "Punjab": 9,
+  "Haryana": 10, "Kerala": 17, "Madhya Pradesh": 11, "Bihar": 12, "Odisha": 8,
+  "Andhra Pradesh": 13, "Assam": 7, "Chhattisgarh": 9, "Jharkhand": 8, "Uttarakhand": 10,
+  "Himachal Pradesh": 8, "Goa": 9, "Puducherry": 8, "Chandigarh": 9, "Jammu & Kashmir": 8,
+};
+function onroadForState(exShowroomLakh, fuel, state){
+  const pct = STATE_TAX[state] ?? STATE_TAX["All-India (approx.)"];
+  // Many states exempt or discount EV road tax — approximate as half rate.
+  const effectivePct = (fuel === "Electric") ? pct/2 : pct;
+  return exShowroomLakh * (1 + effectivePct/100);
+}
+
+// ---------- MONTHLY FUEL / CHARGING COST ESTIMATOR ----------
+// Uses editable assumed prices; parses the mileage/engine strings already in the data.
+function estimateMonthlyCost(v, monthlyKm, prices){
+  if(v.fuel === "Electric"){
+    const kwhMatch = v.engine.match(/([\d.]+)\s*kWh/);
+    const kwh = kwhMatch ? parseFloat(kwhMatch[1]) : 45;
+    const rangeMatch = v.mileage.match(/([\d.]+)\s*km/);
+    const range = rangeMatch ? parseFloat(rangeMatch[1]) : 300;
+    const kmPerKwh = range / kwh;
+    const monthlyKwh = monthlyKm / kmPerKwh;
+    return monthlyKwh * prices.elec;
+  }
+  const perUnit = parseFloat(v.mileage); // km per litre or per kg
+  if(!perUnit) return null;
+  const units = monthlyKm / perUnit;
+  const priceMap = {Petrol:prices.petrol, Diesel:prices.diesel, CNG:prices.cng, LPG:prices.lpg, Hybrid:prices.petrol};
+  const price = priceMap[v.fuel] ?? prices.petrol;
+  return units * price;
+}
+function renderStars(rating){
+  let out = '';
+  for(let i=1;i<=5;i++) out += `<span class="star ${i<=rating?'filled':''}">★</span>`;
+  return out;
+}
+
+// ---------- COLOR SWATCHES (indicative — actual availability varies by variant/year) ----------
+const COLOR_POOL = [
+  {n:"Pearl White", h:"#F1EFE9"},
+  {n:"Jet Black", h:"#1B1B1F"},
+  {n:"Metallic Silver", h:"#B7BCC2"},
+  {n:"Racing Red", h:"#B23A2E"},
+  {n:"Deep Blue", h:"#2C4A7C"},
+  {n:"Graphite Grey", h:"#4B4F57"},
+];
+
+// ---------- EMI / DOWN PAYMENT CALCULATOR ----------
+function computeEMI(priceLakh, downPct, years, ratePct){
+  const principal = priceLakh * 100000;
+  const down = principal * (downPct/100);
+  const loan = Math.max(principal - down, 0);
+  const r = (ratePct/100)/12;
+  const n = years*12;
+  if(n<=0) return {down, emi:0, loan};
+  if(r===0) return {down, emi: loan/n, loan};
+  const emi = loan * r * Math.pow(1+r, n) / (Math.pow(1+r, n) - 1);
+  return {down, emi, loan};
+}
+
+// ---------- COMPARE TOOL STATE ----------
+let compareList = []; // { brand, model, vindex }
+function compareKey(brand, model, vindex){ return brand+'::'+model+'::'+vindex; }
+function findVariant(brand, model, vindex){
+  const b = DATA.find(x=>x.brand===brand);
+  const m = b && b.models.find(x=>x.name===model);
+  return m ? m.variants[vindex] : null;
+}
+
+function cameraIcon(){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.3"/></svg>';
+}
+
+const PHOTO_SLOTS = ["Front","Rear","Left side","Right side","Interior — dash","Interior — seats"];
+
+function photoSearchUrl(query){
+  return "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(query + " India car");
+}
+function safetySearchUrl(query){
+  return "https://www.google.com/search?q=" + encodeURIComponent(query + " NCAP Global NCAP crash test safety rating India");
+}
+
+// ---------- RENDER ----------
+const mainEl = document.getElementById('mainContent');
+const railEl = document.getElementById('alphaRail');
+const searchBox = document.getElementById('searchBox');
+const fuelFilter = document.getElementById('fuelFilter');
+const bodyFilter = document.getElementById('bodyFilter');
+const budgetSlider = document.getElementById('budgetSlider');
+const budgetValue = document.getElementById('budgetValue');
+const themeToggle = document.getElementById('themeToggle');
+const stateSelect = document.getElementById('stateSelect');
+const monthlyKm_input = document.getElementById('monthlyKm');
+const costToggle = document.getElementById('costToggle');
+const costPanel = document.getElementById('costPanel');
+
+function modelPriceRange(model){
+  const prices = model.variants.map(v=>v.onroad);
+  return [Math.min(...prices), Math.max(...prices)];
+}
+function modelHasFuel(model, fuel){
+  return model.variants.some(v=>v.fuel===fuel);
+}
+function matchingVariants(model, fuel, body, budget){
+  const bt = bodyTypeOf(model.name);
+  if(body && bt !== body) return [];
+  return model.variants.filter((v,vi)=>{
+    const fuelOk = !fuel || v.fuel===fuel;
+    const budgetOk = v.onroad <= budget;
+    return fuelOk && budgetOk;
+  }).map((v,vi)=>({v, vi:model.variants.indexOf(v)}));
+}
+
+function render(){
+  const query = searchBox.value.trim().toLowerCase();
+  const fuel = fuelFilter.value;
+  const body = bodyFilter.value;
+  const budget = parseFloat(budgetSlider.value);
+
+  const sortedBrands = [...DATA].sort((a,b)=>a.brand.localeCompare(b.brand));
+
+  let html = "";
+  let totalModels=0, totalVariants=0;
+  const presentLetters = new Set();
+
+  sortedBrands.forEach(brandObj=>{
+    const brandMatches = brandObj.brand.toLowerCase().includes(query);
+
+    const filteredModels = brandObj.models
+      .map(m=>({ m, matched: matchingVariants(m, fuel, body, budget) }))
+      .filter(({m, matched})=>{
+        const nameMatch = brandMatches || m.name.toLowerCase().includes(query);
+        return nameMatch && matched.length>0;
+      })
+      .sort((a,b)=> modelPriceRange(a.m)[0] - modelPriceRange(b.m)[0]);
+
+    totalModels += brandObj.models.length;
+    brandObj.models.forEach(m=> totalVariants += m.variants.length);
+
+    if(filteredModels.length===0) return;
+
+    presentLetters.add(brandObj.brand[0].toUpperCase());
+
+    html += `<section class="brand-section" id="brand-${brandObj.brand.replace(/\s+/g,'-')}">
+      <div class="brand-head">
+        <h2 class="display">${brandObj.brand}</h2>
+        <div class="count">${filteredModels.length} model${filteredModels.length>1?'s':''} shown · ${brandObj.models.reduce((n,m)=>n+m.variants.length,0)} variants total</div>
+        <a class="dealer-link" target="_blank" rel="noopener" href="${dealerMapsUrl(brandObj.brand)}">📍 Find a ${brandObj.brand} dealer near me</a>
+      </div>`;
+
+    filteredModels.forEach(({m, matched})=>{
+      const [lo, hi] = modelPriceRange(m);
+      const tiers = new Set(matched.map(({v})=>v.tier));
+      const rowId = `${brandObj.brand}-${m.name}`.replace(/[^a-zA-Z0-9]/g,'-');
+      const isNew = isNewInCatalog(m.name);
+
+      html += `<div class="model-row" id="row-${rowId}">
+        <div class="model-row-head" onclick="toggleRow('${rowId}'); trackRecentlyViewed('${brandObj.brand}','${m.name.replace(/'/g,"\\'")}');">
+          <div class="model-name-block">
+            ${isNew ? '<span class="new-ribbon">NEW</span>' : ''}
+            <div class="tier-lights">
+              <span class="tier-dot ${tiers.has('low')?'on-low':''}"></span>
+              <span class="tier-dot ${tiers.has('mid')?'on-mid':''}"></span>
+              <span class="tier-dot ${tiers.has('top')?'on-top':''}"></span>
+            </div>
+            <span class="model-name">${brandObj.brand} ${m.name}</span>
+            <img class="model-qr-icon" width="26" height="26" title="Scan for this model's overview"
+                 src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodeURIComponent('PRANAY AUTO MOTIVITIES | '+brandObj.brand+' '+m.name+' | '+bodyTypeOf(m.name)+' | On-road from '+fmtLakh(lo)+(hi>lo?' to '+fmtLakh(hi):''))}"
+                 onclick="event.stopPropagation()">
+            <span class="body-type-tag">${bodyTypeOf(m.name)}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:14px;">
+            <span class="model-price-range">On-road: <b>${fmtLakh(lo)}</b>${hi>lo? ' – <b>'+fmtLakh(hi)+'</b>':''}</span>
+            <span class="chevron">▶</span>
+          </div>
+        </div>
+        <div class="model-body">
+          ${renderRatingBlock(brandObj.brand, m.name)}
+          <div class="variant-grid">
+            ${matched.map(({v, vi})=>{
+              const bt = bodyTypeOf(m.name);
+              const key = compareKey(brandObj.brand, m.name, vi);
+              const isCompared = compareList.includes(key);
+              return `
+              <div class="variant-card">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                  <span class="variant-tier-tag ${tierTagClass(v.tier)}">${tierLabel(v.tier)}</span>
+                  <span class="body-type-tag">${bt}</span>
+                </div>
+                <h4>${brandObj.brand} ${m.name} · ${v.fuel}</h4>
+                <div class="spec-line"><span>Engine</span><span>${v.engine}</span></div>
+                <div class="spec-line"><span>Fuel type</span><span>${v.fuel}</span></div>
+                <div class="spec-line"><span>Mileage</span><span>${v.mileage}</span></div>
+                <div class="spec-line"><span>Seats</span><span>${seatsOf(m.name)}</span></div>
+                <div class="spec-line"><span>Wheels</span><span>${wheelSpecOf(v.tier)}</span></div>
+                <div class="spec-line comfort-line"><span>Comfort &amp; tech</span><span>${comfortTechOf(v.tier)}</span></div>
+                <div class="price-block">
+                  <div class="ex">Ex-showroom ≈ ${fmtLakh(v.ex)}</div>
+                  <div class="onroad state-onroad" data-ex="${v.ex}" data-fuel="${v.fuel}">${fmtLakh(v.onroad)} <span style="font-size:11px; color:#5B564B; font-weight:400;">on-road est.</span></div>
+                  <div class="state-note">for <span class="state-name-out">All-India (approx.)</span></div>
+                </div>
+                <button type="button" class="city-toggle-btn" onclick="toggleCityTable(this)" data-ex="${v.ex}" data-fuel="${v.fuel}">🏙 Compare across 5 cities</button>
+                <div class="city-table-wrap" style="display:none;"></div>
+
+                <div class="fuel-cost-block" data-fuel="${v.fuel}" data-mileage="${v.mileage}" data-engine="${v.engine}">
+                  ⛽ Est. monthly running cost: <b class="fuel-cost-out">—</b>
+                </div>
+
+                <div class="color-row">
+                  <span class="color-label">Choose a colour</span>
+                  <div class="swatches" data-default="${COLOR_POOL[0].n}">
+                    ${COLOR_POOL.map((c,ci)=>`<button type="button" class="swatch ${ci===0?'selected':''}" style="background:${c.h}" title="${c.n}" data-name="${c.n}" onclick="selectColor(this)"></button>`).join('')}
+                  </div>
+                  <div class="color-selected-out">Selected: <b>${COLOR_POOL[0].n}</b></div>
+                </div>
+
+                ${(()=>{ const s = safetyOf(m.name);
+                  if(s){
+                    const low = s.rating <= 2;
+                    return `<div class="safety-block ${low?'low-rated':'verified'}">
+                      <div class="safety-head">🛡 ${s.agency} rating <span class="${low?'low-chip':'verified-chip'}">${low?'Verified · Low score':'Verified'}</span></div>
+                      <div class="stars">${renderStars(s.rating)} <span class="rating-num">${s.rating}/5</span></div>
+                      <div class="safety-line">Airbags: <b>${s.airbags}</b></div>
+                      <div class="safety-tested">Tested ${s.tested} · applies to this model's current line-up</div>
+                      ${s.note ? `<div class="safety-note">${s.note}</div>` : ''}
+                    </div>`;
+                  }
+                  return `<div class="safety-block untested">
+                      <div class="safety-head">🛡 Safety rating</div>
+                      <div class="safety-line">Not yet officially crash-tested / rating not published — not guessing a number here.</div>
+                    </div>`;
+                })()}
+
+                <div class="emi-calc" data-price="${v.onroad}">
+                  <div class="emi-label">💳 Down payment &amp; EMI estimate</div>
+                  <div class="emi-inputs">
+                    <label>Down pay % <input type="number" class="emi-down" value="20" min="0" max="90"></label>
+                    <label>Tenure (yrs) <input type="number" class="emi-years" value="5" min="1" max="8"></label>
+                    <label>Rate % p.a. <input type="number" class="emi-rate" value="9" min="4" max="18" step="0.1"></label>
+                  </div>
+                  <div class="emi-output">
+                    Down payment: <b class="emi-down-out">—</b> · Est. EMI: <b class="emi-monthly-out">—</b>/mo
+                  </div>
+                </div>
+
+                <div class="photo-grid">
+                  ${PHOTO_SLOTS.map(s=>`<div class="photo-slot">${cameraIcon()}<span>${s}</span></div>`).join('')}
+                </div>
+                <div class="photo-link-row">
+                  <a class="photo-link" target="_blank" rel="noopener" href="${photoSearchUrl(brandObj.brand+' '+m.name+' '+v.tier+' front view')}">🔍 Front view photos</a>
+                  <a class="photo-link" target="_blank" rel="noopener" href="${photoSearchUrl(brandObj.brand+' '+m.name+' '+v.tier+' rear view')}">🔍 Rear view photos</a>
+                </div>
+                <a class="safety-link" target="_blank" rel="noopener" href="${safetySearchUrl(brandObj.brand+' '+m.name)}">🔎 Check for newer safety rating updates</a>
+                <button class="compare-btn ${isCompared?'in-compare':''}" data-brand="${brandObj.brand}" data-model="${m.name}" data-vindex="${vi}">${isCompared? '✓ Added to compare' : '+ Add to compare'}</button>
+                <button class="print-btn" data-brand="${brandObj.brand}" data-model="${m.name}" data-vindex="${vi}">🖨 Generate spec sheet (PDF)</button>
+                <div class="qr-row">
+                  <img class="qr-code" width="64" height="64" loading="lazy"
+                       src="https://api.qrserver.com/v1/create-qr-code/?size=128x128&data=${encodeURIComponent('PRANAY AUTO MOTIVITIES | '+brandObj.brand+' '+m.name+' ('+tierLabel(v.tier)+') | '+v.fuel+' | '+v.engine+' | On-road approx '+fmtLakh(v.onroad))}"
+                       alt="QR code with this variant's spec summary">
+                  <span class="qr-label">Scan for spec summary</span>
+                </div>
+                <button class="fav-btn ${isFavorited(brandObj.brand,m.name,vi)?'is-fav':''}" data-brand="${brandObj.brand}" data-model="${m.name}" data-vindex="${vi}">${isFavorited(brandObj.brand,m.name,vi) ? '♥ Saved to favorites' : '♡ Save to favorites'}</button>
+              </div>
+            `}).join('')}
+          </div>
+        </div>
+      </div>`;
+    });
+
+    const legacyId = `legacy-${brandObj.brand.replace(/[^a-zA-Z0-9]/g,'-')}`;
+    const legacyList = brandObj.legacy || [];
+    html += `<button class="legacy-toggle" onclick="toggleLegacy('${legacyId}')">▸ Legacy / discontinued ${brandObj.brand} models (${legacyList.length})</button>
+      <div class="legacy-panel" id="${legacyId}">
+        ${legacyList.length ? `<div class="legacy-grid">
+          ${legacyList.map(l=>`
+            <div class="legacy-card">
+              <h5>${brandObj.brand} ${l.name}</h5>
+              <div class="years">${l.years}</div>
+              <div class="note">${l.note}</div>
+              <div class="photo-link-row">
+                <a target="_blank" rel="noopener" href="${photoSearchUrl(brandObj.brand+' '+l.name+' front view')}">🔍 Front view →</a>
+                <a target="_blank" rel="noopener" href="${photoSearchUrl(brandObj.brand+' '+l.name+' rear view')}">🔍 Rear view →</a>
+              </div>
+            </div>
+          `).join('')}
+        </div>` : `<div class="legacy-empty">No discontinued models on record — ${brandObj.brand}'s India lineup shown above is current.</div>`}
+      </div>`;
+
+    html += `</section>`;
+  });
+
+  if(html === ""){
+    html = `<div class="empty-note">No brands or models match your search/filter. Try clearing them.</div>`;
+  }
+
+  mainEl.innerHTML = html;
+  document.getElementById('statBrands').textContent = sortedBrands.length;
+  document.getElementById('statModels').textContent = totalModels;
+  document.getElementById('statVariants').textContent = totalVariants;
+
+  renderRail(sortedBrands, presentLetters);
+}
+
+function renderRail(sortedBrands, presentLetters){
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  const brandLetters = new Set(sortedBrands.map(b=>b.brand[0].toUpperCase()));
+  railEl.innerHTML = letters.map(l=>{
+    const has = brandLetters.has(l);
+    const active = presentLetters.has(l);
+    return `<button ${has? '' : 'disabled'} class="${active?'active':''}" onclick="jumpTo('${l}')">${l}</button>`;
+  }).join('');
+}
+
+function jumpTo(letter){
+  const target = [...document.querySelectorAll('.brand-section')].find(sec=>
+    sec.id.replace('brand-','')[0].toUpperCase() === letter
+  );
+  if(target) target.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function toggleRow(rowId){
+  const row = document.getElementById('row-'+rowId);
+  row.classList.toggle('open');
+}
+
+function toggleLegacy(legacyId){
+  const panel = document.getElementById(legacyId);
+  panel.classList.toggle('open');
+}
+
+function selectColor(btn){
+  const row = btn.closest('.swatches');
+  row.querySelectorAll('.swatch').forEach(s=>s.classList.remove('selected'));
+  btn.classList.add('selected');
+  const out = row.parentElement.querySelector('.color-selected-out b');
+  if(out) out.textContent = btn.dataset.name;
+}
+
+function fmtLakhOrCr(v){
+  return v >= 100 ? "₹" + (v/100).toFixed(2) + " Cr" : "₹" + v.toFixed(2) + " L";
+}
+
+function updateBudgetLabel(){
+  budgetValue.textContent = fmtLakhOrCr(parseFloat(budgetSlider.value));
+}
+
+function updateEmiOutputs(){
+  document.querySelectorAll('.emi-calc').forEach(box=>{
+    const price = parseFloat(box.dataset.price);
+    const downPct = parseFloat(box.querySelector('.emi-down').value) || 0;
+    const years = parseFloat(box.querySelector('.emi-years').value) || 1;
+    const rate = parseFloat(box.querySelector('.emi-rate').value) || 0;
+    const {down, emi} = computeEMI(price, downPct, years, rate);
+    box.querySelector('.emi-down-out').textContent = fmtLakh(down/100000);
+    box.querySelector('.emi-monthly-out').textContent = "₹" + Math.round(emi).toLocaleString('en-IN');
+  });
+}
+
+function currentFuelPrices(){
+  return {
+    petrol: parseFloat(document.getElementById('priceP').value) || 105,
+    diesel: parseFloat(document.getElementById('priceD').value) || 92,
+    cng: parseFloat(document.getElementById('priceC').value) || 85,
+    lpg: parseFloat(document.getElementById('priceL').value) || 65,
+    elec: parseFloat(document.getElementById('priceE').value) || 8,
+  };
+}
+
+function updateStateAndFuelOutputs(){
+  const state = stateSelect.value;
+  const monthlyKm = parseFloat(monthlyKm_input.value) || 0;
+  const prices = currentFuelPrices();
+
+  document.querySelectorAll('.state-onroad').forEach(el=>{
+    const ex = parseFloat(el.dataset.ex);
+    const fuel = el.dataset.fuel;
+    const price = onroadForState(ex, fuel, state);
+    el.innerHTML = fmtLakh(price) + ' <span style="font-size:11px; color:#5B564B; font-weight:400;">on-road est.</span>';
+    const noteEl = el.parentElement.querySelector('.state-name-out');
+    if(noteEl) noteEl.textContent = state;
+  });
+
+  document.querySelectorAll('.fuel-cost-block').forEach(box=>{
+    const v = {fuel: box.dataset.fuel, mileage: box.dataset.mileage, engine: box.dataset.engine};
+    const cost = estimateMonthlyCost(v, monthlyKm, prices);
+    const out = box.querySelector('.fuel-cost-out');
+    out.textContent = cost==null ? '—' : ('₹' + Math.round(cost).toLocaleString('en-IN') + '/month (' + monthlyKm + ' km)');
+  });
+}
+
+function populateStateSelect(){
+  stateSelect.innerHTML = Object.keys(STATE_TAX).map(s=>`<option value="${s}">${s}</option>`).join('');
+}
+
+// ---------- RECOMMENDATION QUIZ ----------
+function runQuiz(){
+  const budget = parseFloat(document.getElementById('quizBudget').value);
+  const family = parseInt(document.getElementById('quizFamily').value);
+  const fuelPref = document.getElementById('quizFuel').value;
+
+  let matches = [];
+  DATA.forEach(b=>{
+    b.models.forEach(m=>{
+      const seats = seatsOf(m.name);
+      if(family===7 && seats<6) return;
+      if(family===2 && seats>5) { /* still allow, just not required */ }
+      m.variants.forEach((v,vi)=>{
+        if(v.onroad > budget) return;
+        if(fuelPref && v.fuel !== fuelPref) return;
+        matches.push({brand:b.brand, model:m.name, v, vi, seats});
+      });
+    });
+  });
+  matches.sort((a,b)=>a.v.onroad-b.v.onroad);
+  matches = matches.slice(0,9);
+
+  const resultsEl = document.getElementById('quizResults');
+  if(matches.length===0){
+    resultsEl.innerHTML = `<div class="quiz-empty">No matches for that combination — try widening the budget or fuel preference.</div>`;
+    return;
+  }
+  resultsEl.innerHTML = matches.map(x=>`
+    <div class="quiz-card">
+      <div class="qc-tier">${tierLabel(x.v.tier)} · ${bodyTypeOf(x.model)}</div>
+      <h5>${x.brand} ${x.model}</h5>
+      <div class="qc-line">${x.v.fuel} · ${x.v.engine}</div>
+      <div class="qc-line">${x.seats} seats · ${x.v.mileage}</div>
+      <div class="qc-price">${fmtLakh(x.v.onroad)} on-road est.</div>
+      <a class="qc-link" href="#brand-${x.brand.replace(/\s+/g,'-')}" onclick="jumpToAndOpen('${x.brand}','${x.model.replace(/'/g,"\\'")}')">View full details →</a>
+    </div>
+  `).join('');
+}
+
+function toggleCityTable(btn){
+  const wrap = btn.nextElementSibling;
+  if(wrap.style.display === 'block'){ wrap.style.display = 'none'; return; }
+  const ex = parseFloat(btn.dataset.ex);
+  const fuel = btn.dataset.fuel;
+  wrap.innerHTML = `<table class="city-table">
+    ${COMPARE_CITIES.map(c=>`<tr><td>${c.city}</td><td>${fmtLakh(onroadForState(ex, fuel, c.state))}</td></tr>`).join('')}
+  </table>`;
+  wrap.style.display = 'block';
+}
+
+function jumpToAndOpen(brand, model){
+  const sec = document.getElementById('brand-' + brand.replace(/\s+/g,'-'));
+  if(sec) sec.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ---------- PRINTABLE PDF SPEC SHEET ----------
+function generateSpecSheet(brand, model, vindex){
+  const v = findVariant(brand, model, vindex);
+  if(!v) return;
+  const s = safetyOf(model);
+  const bt = bodyTypeOf(model);
+  const seats = seatsOf(model);
+  let sheet = document.getElementById('printSheet');
+  if(!sheet){
+    sheet = document.createElement('div');
+    sheet.id = 'printSheet';
+    document.body.appendChild(sheet);
+  }
+  sheet.innerHTML = `
+    <div class="ps-header">
+      <div class="ps-brandmark">PRANAY AUTO MOTIVITIES</div>
+      <div class="ps-sub">Vehicle Spec Sheet · Generated ${new Date().toLocaleDateString('en-IN')}</div>
+    </div>
+    <h1>${brand} ${model}</h1>
+    <div class="ps-tags">${tierLabel(v.tier)} variant · ${bt} · ${seats} seats</div>
+    <table class="ps-table">
+      <tr><td>Fuel type</td><td>${v.fuel}</td></tr>
+      <tr><td>Engine</td><td>${v.engine}</td></tr>
+      <tr><td>Mileage</td><td>${v.mileage}</td></tr>
+      <tr><td>Ex-showroom price</td><td>${fmtLakh(v.ex)}</td></tr>
+      <tr><td>On-road price (approx.)</td><td>${fmtLakh(v.onroad)}</td></tr>
+      <tr><td>Safety rating</td><td>${s ? s.rating+'/5 stars ('+s.agency+', tested '+s.tested+')' : 'Not yet officially crash-tested'}</td></tr>
+      <tr><td>Airbags</td><td>${s ? s.airbags : 'Not published'}</td></tr>
+    </table>
+    <div class="ps-colors">
+      <b>Indicative colours:</b> ${COLOR_POOL.map(c=>c.n).join(', ')}
+    </div>
+    <div class="ps-footer">
+      Figures are illustrative approximations for planning purposes — verify exact ex-showroom price, on-road price,
+      and current offers with your local ${brand} dealer before purchase. Generated by Pranay Auto Motivities.
+    </div>
+  `;
+  window.print();
+}
+
+function renderCompareBar(){
+  let bar = document.getElementById('compareBar');
+  if(!bar){
+    bar = document.createElement('div');
+    bar.id = 'compareBar';
+    bar.className = 'compare-bar';
+    document.body.appendChild(bar);
+  }
+  if(compareList.length===0){ bar.classList.remove('show'); bar.innerHTML=''; return; }
+  bar.classList.add('show');
+  bar.innerHTML = `
+    <div class="compare-bar-inner">
+      <span>${compareList.length} car${compareList.length>1?'s':''} selected to compare</span>
+      <div style="display:flex; gap:8px;">
+        <button class="compare-view-btn" onclick="openCompareModal()" ${compareList.length<2?'disabled':''}>View comparison</button>
+        <button class="compare-clear-btn" onclick="clearCompare()">Clear</button>
+      </div>
+    </div>`;
+}
+
+function toggleCompare(brand, model, vindex){
+  const key = compareKey(brand, model, vindex);
+  const i = compareList.indexOf(key);
+  if(i>-1){ compareList.splice(i,1); }
+  else {
+    if(compareList.length>=3){ alert('You can compare up to 3 cars at a time. Remove one first.'); return; }
+    compareList.push(key);
+  }
+  render();
+  renderCompareBar();
+}
+
+function clearCompare(){ compareList = []; render(); renderCompareBar(); closeCompareModal(); }
+
+function openCompareModal(){
+  const items = compareList.map(key=>{
+    const [brand, model, vindex] = key.split('::');
+    const v = findVariant(brand, model, parseInt(vindex));
+    return {brand, model, v};
+  }).filter(x=>x.v);
+
+  const rows = [
+    ["Body type", x=>bodyTypeOf(x.model)],
+    ["Variant tier", x=>tierLabel(x.v.tier)],
+    ["Fuel type", x=>x.v.fuel],
+    ["Engine", x=>x.v.engine],
+    ["Mileage", x=>x.v.mileage],
+    ["Ex-showroom", x=>fmtLakh(x.v.ex)],
+    ["On-road price", x=>fmtLakh(x.v.onroad)],
+  ];
+
+  let modal = document.getElementById('compareModal');
+  if(!modal){
+    modal = document.createElement('div');
+    modal.id = 'compareModal';
+    modal.className = 'compare-modal';
+    document.body.appendChild(modal);
+  }
+  modal.innerHTML = `
+    <div class="compare-modal-inner">
+      <div class="compare-modal-head">
+        <h3 class="display">Comparison</h3>
+        <div style="display:flex; gap:8px;">
+          <button onclick="printComparison()" class="print-btn" style="width:auto; margin:0; padding:8px 14px;">🖨 Print comparison (PDF)</button>
+          <button onclick="closeCompareModal()" class="compare-close">✕</button>
+        </div>
+      </div>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr><th></th>${items.map(x=>`<th>${x.brand} ${x.model}</th>`).join('')}</tr>
+          </thead>
+          <tbody>
+            ${rows.map(([label, fn])=>`<tr><td>${label}</td>${items.map(x=>`<td>${fn(x)}</td>`).join('')}</tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  modal.classList.add('open');
+  window._lastCompareItems = items;
+  window._lastCompareRows = rows;
+}
+
+function printComparison(){
+  const items = window._lastCompareItems || [];
+  const rows = window._lastCompareRows || [];
+  let sheet = document.getElementById('printSheet');
+  if(!sheet){ sheet = document.createElement('div'); sheet.id='printSheet'; document.body.appendChild(sheet); }
+  sheet.innerHTML = `
+    <div class="ps-header">
+      <div class="ps-brandmark">PRANAY AUTO MOTIVITIES</div>
+      <div class="ps-sub">Comparison Sheet · Generated ${new Date().toLocaleDateString('en-IN')}</div>
+    </div>
+    <h1>Car comparison</h1>
+    <table class="ps-table">
+      <tr><td></td>${items.map(x=>`<td><b>${x.brand} ${x.model}</b></td>`).join('')}</tr>
+      ${rows.map(([label, fn])=>`<tr><td>${label}</td>${items.map(x=>`<td>${fn(x)}</td>`).join('')}</tr>`).join('')}
+    </table>
+    <div class="ps-footer">Figures are illustrative approximations for planning purposes — verify with your local dealer before purchase. Generated by Pranay Auto Motivities.</div>`;
+  window.print();
+}
+
+function closeCompareModal(){
+  const modal = document.getElementById('compareModal');
+  if(modal) modal.classList.remove('open');
+}
+
+function toggleTheme(){
+  const isLight = document.documentElement.dataset.theme === 'light';
+  document.documentElement.dataset.theme = isLight ? 'dark' : 'light';
+  themeToggle.textContent = isLight ? '🌙 Dark' : '☀️ Light';
+}
+
+function toggleA11y(){
+  const on = document.documentElement.classList.toggle('a11y-mode');
+  document.getElementById('a11yToggle').textContent = on ? '🔠 Normal text' : '🔠 Large text';
+}
+document.getElementById('a11yToggle').addEventListener('click', toggleA11y);
+
+function setScheme(scheme){
+  document.documentElement.dataset.scheme = scheme;
+  document.querySelectorAll('.scheme-dot').forEach(d=> d.classList.toggle('active', d.dataset.scheme===scheme));
+}
+document.querySelectorAll('.scheme-dot').forEach(dot=>{
+  dot.addEventListener('click', ()=> setScheme(dot.dataset.scheme));
+});
+setScheme('blue');
+
+// ---------- LANGUAGE TOGGLE (translates UI chrome; car specs/engineering terms stay in English) ----------
+const LANG_DICT = {
+  tagline: {
+    en:"Every car brand on Indian roads — models, variants, mileage & on-road price, A to Z.",
+    hi:"भारत की हर कार ब्रांड — मॉडल, वेरिएंट, माइलेज और ऑन-रोड कीमत, A से Z तक।",
+    te:"భారత రోడ్లపై ప్రతి కార్ బ్రాండ్ — మోడల్స్, వేరియంట్లు, మైలేజ్ & ఆన్-రోడ్ ధర, A నుండి Z వరకు.",
+  },
+  search: {
+    en:"Search brand or model… e.g. Creta, Nexon, Swift",
+    hi:"ब्रांड या मॉडल खोजें… जैसे Creta, Nexon, Swift",
+    te:"బ్రాండ్ లేదా మోడల్ వెతకండి… ఉదా. Creta, Nexon, Swift",
+  },
+  allFuel: {en:"All fuel types", hi:"सभी ईंधन प्रकार", te:"అన్ని ఇంధన రకాలు"},
+  allBody: {en:"All body types", hi:"सभी बॉडी प्रकार", te:"అన్ని బాడీ రకాలు"},
+  budgetLabel: {en:"Budget: on-road price under", hi:"बजट: ऑन-रोड कीमत इससे कम", te:"బడ్జెట్: ఆన్-రోడ్ ధర ఇంతకంటే తక్కువ"},
+  costToggle: {en:"⚙️ Running-cost & state price settings", hi:"⚙️ चलाने की लागत और राज्य कीमत सेटिंग्स", te:"⚙️ నడుపు ఖర్చు & రాష్ట్ర ధర సెట్టింగులు"},
+  quizKicker: {en:"Not sure where to start?", hi:"शुरुआत कहाँ से करें, तय नहीं?", te:"ఎక్కడ మొదలుపెట్టాలో తెలియదా?"},
+  quizTitle: {en:"Find your match", hi:"अपनी पसंद की कार खोजें", te:"మీకు సరిపోయే కారును కనుగొనండి"},
+  quizGo: {en:"Find my match", hi:"मेरी कार खोजें", te:"నా కారును కనుగొనండి"},
+  navSearch: {en:"Search", hi:"खोजें", te:"వెతకండి"},
+  navCompare: {en:"Compare", hi:"तुलना", te:"పోల్చండి"},
+  navBudget: {en:"Budget", hi:"बजट", te:"బడ్జెట్"},
+  navFav: {en:"Favorites", hi:"पसंदीदा", te:"ఇష్టమైనవి"},
+  resaleTitle: {en:"🔄 Trade-in / resale estimator", hi:"🔄 पुरानी कार की कीमत अनुमान", te:"🔄 పాత కారు విలువ అంచనా"},
+  loanTitle: {en:"🏦 Loan eligibility estimator", hi:"🏦 लोन पात्रता अनुमान", te:"🏦 లోన్ అర్హత అంచనా"},
+};
+function applyLanguage(lang){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.dataset.i18n;
+    if(LANG_DICT[key]) el.textContent = LANG_DICT[key][lang] ?? LANG_DICT[key].en;
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{
+    const key = el.dataset.i18nPlaceholder;
+    if(LANG_DICT[key]) el.placeholder = LANG_DICT[key][lang] ?? LANG_DICT[key].en;
+  });
+  document.querySelectorAll('.lang-btn').forEach(b=> b.classList.toggle('active', b.dataset.lang===lang));
+}
+document.querySelectorAll('.lang-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=> applyLanguage(btn.dataset.lang));
+});
+
+// Event delegation for EMI inputs and compare buttons (elements are re-rendered often)
+mainEl.addEventListener('input', e=>{
+  if(e.target.matches('.emi-down, .emi-years, .emi-rate')) updateEmiOutputs();
+});
+mainEl.addEventListener('click', e=>{
+  const compareBtn = e.target.closest('.compare-btn');
+  if(compareBtn){
+    toggleCompare(compareBtn.dataset.brand, compareBtn.dataset.model, parseInt(compareBtn.dataset.vindex));
+    return;
+  }
+  const printBtn = e.target.closest('.print-btn');
+  if(printBtn){
+    generateSpecSheet(printBtn.dataset.brand, printBtn.dataset.model, parseInt(printBtn.dataset.vindex));
+    return;
+  }
+  const favBtn = e.target.closest('.fav-btn');
+  if(favBtn){
+    toggleFavorite(favBtn.dataset.brand, favBtn.dataset.model, parseInt(favBtn.dataset.vindex));
+    render();
+  }
+});
+
+function updateResaleOutput(){
+  const price = parseFloat(document.getElementById('resalePrice').value) || 0;
+  const age = parseFloat(document.getElementById('resaleAge').value) || 0;
+  const segment = document.getElementById('resaleSegment').value;
+  const value = estimateResaleValue(price, age, segment);
+  document.getElementById('resaleOutput').innerHTML =
+    `Estimated resale value: <b>${fmtLakh(value)}</b> — usable as down payment / offset against a new purchase.`;
+}
+['resalePrice','resaleAge','resaleSegment'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', updateResaleOutput);
+});
+
+function updateLoanOutput(){
+  const income = parseFloat(document.getElementById('loanIncome').value) || 0;
+  const existing = parseFloat(document.getElementById('loanExisting').value) || 0;
+  const years = parseFloat(document.getElementById('loanYears').value) || 5;
+  const rate = parseFloat(document.getElementById('loanRate').value) || 9;
+  const {maxLoan, maxEMI} = estimateLoanEligibility(income, existing, years, rate);
+  document.getElementById('loanOutput').innerHTML =
+    `Estimated max loan: <b>${fmtLakh(maxLoan/100000)}</b> (max EMI ≈ ₹${Math.round(maxEMI).toLocaleString('en-IN')}/mo) — implies a car price up to roughly <b>${fmtLakh(maxLoan/100000/0.8)}</b> assuming a 20% down payment.`;
+}
+['loanIncome','loanExisting','loanYears','loanRate'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', updateLoanOutput);
+});
+
+function updateTcoOutput(){
+  const price = parseFloat(document.getElementById('tcoPrice').value) || 0;
+  const segment = document.getElementById('tcoSegment').value;
+  const fuel = document.getElementById('tcoFuel').value;
+  const km = parseFloat(document.getElementById('tcoKm').value) || 0;
+  const {depreciation, fuelCost, insurance, service, total} = estimateTCO(price, segment, fuel, km);
+  document.getElementById('tcoOutput').innerHTML = `
+    Estimated 5-year cost of ownership: <b>₹${Math.round(total).toLocaleString('en-IN')}</b><br>
+    <span style="font-size:11px; color:var(--muted);">
+      Depreciation ₹${Math.round(depreciation).toLocaleString('en-IN')} · Fuel/charging ₹${Math.round(fuelCost).toLocaleString('en-IN')} ·
+      Insurance ₹${Math.round(insurance).toLocaleString('en-IN')} · Service ₹${Math.round(service).toLocaleString('en-IN')}
+    </span>`;
+}
+['tcoPrice','tcoSegment','tcoFuel','tcoKm'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', updateTcoOutput);
+});
+
+searchBox.addEventListener('input', render);
+fuelFilter.addEventListener('change', render);
+bodyFilter.addEventListener('change', render);
+budgetSlider.addEventListener('input', ()=>{ updateBudgetLabel(); render(); });
+themeToggle.addEventListener('click', toggleTheme);
+
+costToggle.addEventListener('click', ()=> costPanel.classList.toggle('open'));
+[stateSelect, monthlyKm_input].forEach(el=> el.addEventListener('input', updateStateAndFuelOutputs));
+stateSelect.addEventListener('change', updateStateAndFuelOutputs);
+['priceP','priceD','priceC','priceL','priceE'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', updateStateAndFuelOutputs);
+});
+document.getElementById('quizGoBtn').addEventListener('click', runQuiz);
+
+// Wrap render() so state/fuel-cost figures re-apply after every re-render (search/filter/etc wipe the DOM)
+const _origRender = render;
+render = function(){ _origRender(); updateStateAndFuelOutputs(); updateEmiOutputs(); };
+
+populateStateSelect();
+updateBudgetLabel();
+render();
+renderCompareBar();
+updateResaleOutput();
+updateLoanOutput();
+updateTcoOutput();
+renderRecentlyViewedStrip();
+renderNewsStrip();
+
+// ---------- MAIN SITE QR CODE (next to the brandmark) ----------
+(function initSiteQr(){
+  const img = document.getElementById('siteQrImg');
+  if(!img) return;
+  // If this page is actually hosted (http/https), encode the real live URL so scanning opens the site.
+  // If opened locally as a file (file://), fall back to a business-card-style text QR instead.
+  const isHosted = location.protocol === 'http:' || location.protocol === 'https:';
+  const qrData = isHosted
+    ? location.href
+    : "PRANAY AUTO MOTIVITIES | India's complete car index | 30+ brands, 145+ models | pranayautomotivities.example";
+  img.src = "https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=" + encodeURIComponent(qrData);
+})();
+
+// ---------- REAL 3D HERO CAR (Three.js — genuinely 3D, lit and rotating, not a flat image) ----------
+function initHero3D(){
+  const container = document.getElementById('hero3d');
+  if(!container || typeof THREE === 'undefined') return;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, container.clientWidth/container.clientHeight, 0.1, 100);
+  camera.position.set(4.6, 2.0, 5.2);
+  camera.lookAt(0, 0.4, 0);
+
+  const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  container.appendChild(renderer.domElement);
+
+  // Lighting
+  scene.add(new THREE.AmbientLight(0x4A6690, 0.7));
+  const keyLight = new THREE.DirectionalLight(0xFFFFFF, 1.3);
+  keyLight.position.set(5, 6, 4);
+  scene.add(keyLight);
+  const rimLight = new THREE.DirectionalLight(0xF0A93A, 0.8);
+  rimLight.position.set(-4, 2, -3);
+  scene.add(rimLight);
+  const fillLight = new THREE.PointLight(0x88AEEA, 0.6, 12);
+  fillLight.position.set(0, 1, 3);
+  scene.add(fillLight);
+
+  const carGroup = new THREE.Group();
+
+  const bodyMat = new THREE.MeshPhongMaterial({color:0x3E5A8C, shininess:120, specular:0x99AACC});
+  const cabinMat = new THREE.MeshPhongMaterial({color:0x0E1624, shininess:200, specular:0xF0A93A, transparent:true, opacity:0.92});
+  const darkMat = new THREE.MeshPhongMaterial({color:0x14181F, shininess:60});
+  const tireMat = new THREE.MeshPhongMaterial({color:0x0A0B0D, shininess:20});
+  const rimMat = new THREE.MeshPhongMaterial({color:0xB9C3D4, shininess:150, specular:0xFFFFFF});
+  const headlightMat = new THREE.MeshBasicMaterial({color:0xFFF6E0});
+  const taillightMat = new THREE.MeshBasicMaterial({color:0xFF5A3C});
+
+  // Lower body
+  const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.5, 1.55), bodyMat);
+  lowerBody.position.set(0, 0.35, 0);
+  carGroup.add(lowerBody);
+
+  // Hood (front taper)
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.32, 1.45), bodyMat);
+  hood.position.set(1.35, 0.55, 0);
+  hood.rotation.z = -0.06;
+  carGroup.add(hood);
+
+  // Trunk (rear taper)
+  const trunk = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.32, 1.45), bodyMat);
+  trunk.position.set(-1.4, 0.55, 0);
+  trunk.rotation.z = 0.05;
+  carGroup.add(trunk);
+
+  // Cabin / greenhouse
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.55, 1.35), cabinMat);
+  cabin.position.set(0.05, 0.9, 0);
+  carGroup.add(cabin);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.12, 1.25), bodyMat);
+  roof.position.set(0.05, 1.2, 0);
+  carGroup.add(roof);
+
+  // Wheels (4x tire + rim)
+  const wheelPositions = [[1.15, -0.1, 0.82], [1.15, -0.1, -0.82], [-1.15, -0.1, 0.82], [-1.15, -0.1, -0.82]];
+  wheelPositions.forEach(pos=>{
+    const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.32, 24), tireMat);
+    tire.rotation.x = Math.PI/2;
+    tire.position.set(pos[0], pos[1], pos[2]);
+    carGroup.add(tire);
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.34, 16), rimMat);
+    rim.rotation.x = Math.PI/2;
+    rim.position.set(pos[0], pos[1], pos[2]);
+    carGroup.add(rim);
+  });
+
+  // Headlights (front, +X faces right) / Taillights (rear)
+  [0.62, -0.62].forEach(z=>{
+    const hl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), headlightMat);
+    hl.position.set(1.83, 0.45, z);
+    carGroup.add(hl);
+    const tl = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), taillightMat);
+    tl.position.set(-1.83, 0.45, z);
+    carGroup.add(tl);
+  });
+
+  // Underbody shadow disc
+  const shadow = new THREE.Mesh(
+    new THREE.CircleGeometry(2.4, 32),
+    new THREE.MeshBasicMaterial({color:0x000000, transparent:true, opacity:0.35})
+  );
+  shadow.rotation.x = -Math.PI/2;
+  shadow.position.y = -0.32;
+  carGroup.add(shadow);
+
+  carGroup.rotation.y = -0.35; // slight turn so the front/headlights read toward the right
+  scene.add(carGroup);
+
+  function onResize(){
+    if(!container.clientWidth || !container.clientHeight) return;
+    camera.aspect = container.clientWidth/container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+  }
+  window.addEventListener('resize', onResize);
+
+  function animate(){
+    requestAnimationFrame(animate);
+    carGroup.rotation.y += 0.004; // slow continuous showroom turntable spin
+    renderer.render(scene, camera);
+  }
+  animate();
+}
+initHero3D();
+</script>
+</body>
+</html>
